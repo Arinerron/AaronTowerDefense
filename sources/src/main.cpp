@@ -1785,10 +1785,11 @@ void initGame(int wave)
 {	
 	// Init game variables
 	game.score=0;
-	game.cash=matrix->getStartCash();							  
+	game.cash=matrix->getStartCash();
 	game.selectedWeapon=-1;
-	game.selectedNewWeapon=false;	
+	game.selectedNewWeapon=false;
 	game.weaponType=0;
+	game.activePlayer=0;	// Default to player 0 (first controller)
 	
 	game.wave=wave;
 	matrix->setWave(game.wave);

@@ -890,163 +890,166 @@ void Pointer::action(void)
 	
 	// disable angle to improve navigation.
 	angle=0;
-				
-	// Only the first WiiMote can control the game.
-	if (index==0)
+
+	// All WiiMotes can now control the game (multi-controller support enabled)
+	u32 wpaddown = WPAD_ButtonsDown(index);
+	u32 wpadup   = WPAD_ButtonsUp(index);
+	u32 wpadheld = WPAD_ButtonsHeld(index);
+
+	// Track active player when any button is pressed
+	if (wpaddown || wpadup || wpadheld)
 	{
-		u32 wpaddown = WPAD_ButtonsDown(index);
-		u32 wpadup   = WPAD_ButtonsUp(index);
-		u32 wpadheld = WPAD_ButtonsHeld(index);
+		game.activePlayer = index;
+	}
 
-		if (wpaddown & BUTTON_A) 
+	if (wpaddown & BUTTON_A) 
+	{
+		if (!selectedB) 
 		{
-			if (!selectedB) 
-			{
-				buttonA(xOffset,yOffset); 
-			}
+			buttonA(xOffset,yOffset); 
 		}
-		
-		if (wpadup & BUTTON_A) 
-		{
-			if (!selectedB) 
-			{
-				selectedA=false;
-				if (game.selectedNewWeapon) 
-				{
-					game.selectedNewWeapon=false;
-					game.event=eventweaponDeployed;
-				}
-			}
-		}
-		
-		if (wpaddown & BUTTON_B) 
-		{
-			if (selectedB) return;
-			selectedB=true;
+	}
 	
-			// Start fast weapon	select
-			if ((!selectedA) && (game.stateMachine==stateGame))
-			{	
-				if (game.cash>=weaponSpecs->getPrice(game.weaponType)) 
-				{	
-					game.event=eventWeaponSelected;	
-					game.selectedNewWeapon=true;
-					
-					// Click sound
-				   sound->effect(SOUND_CLICK);
-				}
-			}
-		}
-		
-		if (wpadup & BUTTON_B) 
+	if (wpadup & BUTTON_A) 
+	{
+		if (!selectedB) 
 		{
-			selectedB=false;
-			
-			if ((!selectedA) && (game.stateMachine==stateGame))
-			{	
-				// Deploy fast weapon
-				if (game.selectedNewWeapon) 
-				{
-					game.selectedNewWeapon=false;
-					game.event=eventweaponDeployed;
-				}
-			}
-		}
-		
-		// Select fast previous weapon
-		if (wpaddown & BUTTON_LEFT ) 
-		{	
-			if ((!selectedA) && (!selectedB) && (game.stateMachine==stateGame))
-			{		
-				game.event=eventWeaponPrevious;
-				
-				// Click sound
-				sound->effect(SOUND_CLICK);
-			}
-		}					
-				
-		// Select fast next weapon
-		if (wpaddown & BUTTON_RIGHT)
-		{
-			if ((!selectedA) && (!selectedB) && (game.stateMachine==stateGame))
+			selectedA=false;
+			if (game.selectedNewWeapon) 
 			{
-				game.event=eventWeaponNext;    		
-				
-				// Click sound
-				sound->effect(SOUND_CLICK);
-			}	
-		}
-			
-		if (wpaddown & BUTTON_1 ) 
-		{
-			button1x();								
-		}
-    
-		if (wpadup & BUTTON_1) 
-		{
-			selected1=false;		
-		}
-			
-		if (wpaddown & BUTTON_2 ) 
-		{
-			button2y();		
-		}
-	
-		if (wpadup & BUTTON_2) 
-		{
-			selected2=false;
-		}
-
-		if (wpadheld & BUTTON_A) 
-		{
-			buttonScroll(xOffset,yOffset);	 
-		}
-		
-		// Scan for button events
-		if (wpaddown & WPAD_BUTTON_HOME) 
-		{
-			trace->event(s_fn,0,"Home button pressed");
-			if (game.stateMachine==stateMainMenu)
-			{			
-				game.stateMachine=stateQuit;
-			}
-			else
-			{
-				if (game.stateMachine==stateGame)
-				{
-					game.stateMachine=stateQuitGame;
-				}
-				else if (game.stateMachine!=stateQuitGame)
-				{
-					game.stateMachine=stateMainMenu;
-				}
-			}		
-		}
-	
-		// Make screenshot 
-		if (wpadheld & BUTTON_PLUS)
-		{
-			char filename[MAX_LEN];
-			struct tm *level;	   
-			time_t dt=time(NULL);
-			level = localtime(&dt);
-			sprintf(filename,"%sTowerDefense-%04d%02d%02d%02d%02d%02d.png", GAME_DIRECTORY, level->tm_year+1900,level->tm_mon+1, level->tm_mday,  level->tm_hour, level->tm_min, level->tm_sec);		  
-			GRRLIB_ScrShot(filename);	
-		}
-		
-		// Sell selected weapon
-		if (wpaddown& BUTTON_MINUS) 
-		{	
-			if (	(!selectedA) && 
-					(!selectedB) && 
-					(game.stateMachine==stateGame) &&  
-				   (game.selectedWeapon!=-1) )
-			{
-					game.event=eventWeaponSell;
+				game.selectedNewWeapon=false;
+				game.event=eventweaponDeployed;
 			}
 		}
 	}
 	
+	if (wpaddown & BUTTON_B) 
+	{
+		if (selectedB) return;
+		selectedB=true;
+	
+		// Start fast weapon	select
+		if ((!selectedA) && (game.stateMachine==stateGame))
+		{	
+			if (game.cash>=weaponSpecs->getPrice(game.weaponType)) 
+			{	
+				game.event=eventWeaponSelected;	
+				game.selectedNewWeapon=true;
+				
+				// Click sound
+			   sound->effect(SOUND_CLICK);
+			}
+		}
+	}
+	
+	if (wpadup & BUTTON_B) 
+	{
+		selectedB=false;
+		
+		if ((!selectedA) && (game.stateMachine==stateGame))
+		{	
+			// Deploy fast weapon
+			if (game.selectedNewWeapon) 
+			{
+				game.selectedNewWeapon=false;
+				game.event=eventweaponDeployed;
+			}
+		}
+	}
+	
+	// Select fast previous weapon
+	if (wpaddown & BUTTON_LEFT ) 
+	{	
+		if ((!selectedA) && (!selectedB) && (game.stateMachine==stateGame))
+		{		
+			game.event=eventWeaponPrevious;
+			
+			// Click sound
+			sound->effect(SOUND_CLICK);
+		}
+	}					
+			
+	// Select fast next weapon
+	if (wpaddown & BUTTON_RIGHT)
+	{
+		if ((!selectedA) && (!selectedB) && (game.stateMachine==stateGame))
+		{
+			game.event=eventWeaponNext;    		
+			
+			// Click sound
+			sound->effect(SOUND_CLICK);
+		}	
+	}
+		
+	if (wpaddown & BUTTON_1 ) 
+	{
+		button1x();								
+	}
+    
+	if (wpadup & BUTTON_1) 
+	{
+		selected1=false;		
+	}
+		
+	if (wpaddown & BUTTON_2 ) 
+	{
+		button2y();		
+	}
+	
+	if (wpadup & BUTTON_2) 
+	{
+		selected2=false;
+	}
+
+	if (wpadheld & BUTTON_A) 
+	{
+		buttonScroll(xOffset,yOffset);	 
+	}
+	
+	// Scan for button events
+	if (wpaddown & WPAD_BUTTON_HOME) 
+	{
+		trace->event(s_fn,0,"Home button pressed");
+		if (game.stateMachine==stateMainMenu)
+		{			
+			game.stateMachine=stateQuit;
+		}
+		else
+		{
+			if (game.stateMachine==stateGame)
+			{
+				game.stateMachine=stateQuitGame;
+			}
+			else if (game.stateMachine!=stateQuitGame)
+			{
+				game.stateMachine=stateMainMenu;
+			}
+		}		
+	}
+	
+	// Make screenshot 
+	if (wpadheld & BUTTON_PLUS)
+	{
+		char filename[MAX_LEN];
+		struct tm *level;	   
+		time_t dt=time(NULL);
+		level = localtime(&dt);
+		sprintf(filename,"%sTowerDefense-%04d%02d%02d%02d%02d%02d.png", GAME_DIRECTORY, level->tm_year+1900,level->tm_mon+1, level->tm_mday,  level->tm_hour, level->tm_min, level->tm_sec);		  
+		GRRLIB_ScrShot(filename);	
+	}
+	
+	// Sell selected weapon
+	if (wpaddown& BUTTON_MINUS) 
+	{	
+		if (	(!selectedA) && 
+				(!selectedB) && 
+				(game.stateMachine==stateGame) &&  
+			   (game.selectedWeapon!=-1) )
+		{
+				game.event=eventWeaponSell;
+		}
+	}
+
 	if (rumble>0) {
 	
 		// Enable rumble
@@ -1064,22 +1067,27 @@ void Pointer::action(void)
  * Draw pointer image on screen
  */
 void Pointer::draw(void)
-{   	
+{
+	// Visual feedback: Active player's pointer is larger and brighter
+	bool isActivePlayer = (game.activePlayer == index);
+	float scale = isActivePlayer ? 1.15 : 1.0;
+	u32 drawColor = isActivePlayer ? 0xFFFFFFFF : color;
+
 	if (game.selectedNewWeapon) {
-	
+
 		int x1=xOffset/32;
 		int y1=yOffset/32;
-		
-		// Draw Pointer on screen
-		GRRLIB_DrawImg( x1*32, y1*32, image, angle, 1.0, 1.0, color );	
-		
+
+		// Draw Pointer on screen with scale adjustment
+		GRRLIB_DrawImg( x1*32, y1*32, image, angle, scale, scale, drawColor );
+
   } else {
-	
-		int x1=xOffset-(int)(image->w)/2;
-		int y1=yOffset-(int)(image->h)/2;
-		
-		// Draw Pointer on screen
-		GRRLIB_DrawImg( x1, y1, image, angle, 1.0, 1.0, color );		
+
+		int x1=xOffset-(int)(image->w * scale)/2;
+		int y1=yOffset-(int)(image->h * scale)/2;
+
+		// Draw Pointer on screen with scale adjustment
+		GRRLIB_DrawImg( x1, y1, image, angle, scale, scale, drawColor );
 	}
 }
 

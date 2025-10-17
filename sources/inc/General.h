@@ -262,6 +262,7 @@ typedef struct
 	int selectedWeapon;		/**< game selected weapon id */
 	bool selectedNewWeapon;	/**< game selected new weapon (draging mode). */
 	int level; 					/**< Game level mode (easy, medium, hard) */
+	int activePlayer;			/**< Index (0-3) of the player who last performed an action */
 		
 	int panelXOffset;			/**< game panel X offset */
 	int panelYOffset;			/**< game panel Y offset */
