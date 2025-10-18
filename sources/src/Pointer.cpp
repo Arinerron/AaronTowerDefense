@@ -417,8 +417,9 @@ void Pointer::buttonA(int x, int y)
 				
 				// No map selected
 				game.selectedMap=-1;
-				
+
 				game.event=eventInitMediumLevels;
+				game.eventPlayer=index;  // Track which player triggered this event
 			}
 			
 			if ((buttons[2]!=NULL) && (buttons[2]->onSelect(x,y,true)))
@@ -428,8 +429,9 @@ void Pointer::buttonA(int x, int y)
 				
 				// No map selected
 				game.selectedMap=-1;
-				
+
 				game.event=eventInitHardLevels;
+				game.eventPlayer=index;  // Track which player triggered this event
 			}
 			
 			if ((buttons[3]!=NULL) && (buttons[3]->onSelect(x,y,true)))
@@ -766,14 +768,16 @@ void Pointer::buttonA(int x, int y)
 			
 			if ((buttons[4]!=NULL) && (buttons[4]->onSelect(x,y,true)))
 			{
-				// Select previous weapon	
+				// Select previous weapon
 				game.event=eventWeaponPrevious;
-			}					
-				
+				game.eventPlayer=index;  // Track which player triggered this event
+			}
+
 			if ((buttons[5]!=NULL) && (buttons[5]->onSelect(x,y,true)))
 			{
 				// Select next weapon
-				game.event=eventWeaponNext;    		
+				game.event=eventWeaponNext;
+				game.eventPlayer=index;  // Track which player triggered this event
 			}
 			
 			// Build new weapon is selected
@@ -782,6 +786,7 @@ void Pointer::buttonA(int x, int y)
 				if (game.cash>=weaponSpecs->getPrice(selectedWeaponType))
 				{
 					game.event=eventWeaponSelected;
+					game.eventPlayer=index;
 					selectedNewWeapon=true;
 				}
 			}
@@ -811,21 +816,24 @@ void Pointer::buttonA(int x, int y)
 			{
 				if ((buttons[1]!=NULL) && (buttons[1]->onSelect(x,y,true)))
 				{
-					// Power button	      
+					// Power button
 					game.event=eventWeaponPowerUpgrade;
+					game.eventPlayer=index;  // Track which player triggered this event
 				}
-		
+
 				if ((buttons[2]!=NULL) && (buttons[2]->onSelect(x,y,true)))
 				{
-					// Range button	      
+					// Range button
 					game.event=eventWeaponRangeUpgrade;
+					game.eventPlayer=index;  // Track which player triggered this event
 				}
-			
+
 				if ((buttons[3]!=NULL) && (buttons[3]->onSelect(x,y,true)))
 				{
-					// Rate button	      		
+					// Rate button
 					game.event=eventWeaponRateUpgrade;
-				}						
+					game.eventPlayer=index;  // Track which player triggered this event
+				}
 			}		
 		}
 		break;
@@ -878,9 +886,8 @@ void Pointer::action(void)
 {
 	const char *s_fn="Pointer::action";
 
-	// Scan for button events
+	// Set virtual resolution for this controller
 	WPAD_SetVRes(index, 640, 528);
-	WPAD_ScanPads();
 
 	// Scan for ir events 
 	WPAD_IR(index, &ir); 
@@ -921,6 +928,7 @@ void Pointer::action(void)
 			{
 				selectedNewWeapon=false;
 				game.event=eventweaponDeployed;
+				game.eventPlayer=index;
 			}
 		}
 	}
@@ -936,6 +944,7 @@ void Pointer::action(void)
 			if (game.cash>=weaponSpecs->getPrice(selectedWeaponType))
 			{
 				game.event=eventWeaponSelected;
+				game.eventPlayer=index;
 				selectedNewWeapon=true;
 
 				// Click sound (with null safety)
@@ -955,34 +964,37 @@ void Pointer::action(void)
 			{
 				selectedNewWeapon=false;
 				game.event=eventweaponDeployed;
+				game.eventPlayer=index;
 			}
 		}
 	}
 	
 	// Select fast previous weapon
-	if (wpaddown & BUTTON_LEFT ) 
-	{	
+	if (wpaddown & BUTTON_LEFT )
+	{
 		if ((!selectedA) && (!selectedB) && (game.stateMachine==stateGame))
-		{		
+		{
 			game.event=eventWeaponPrevious;
+			game.eventPlayer=index;  // Track which player triggered this event
 
 
 			// Click sound (with null safety)
 			if (sound != NULL) sound->effect(SOUND_CLICK);
 		}
-	}					
-			
+	}
+
 	// Select fast next weapon
 	if (wpaddown & BUTTON_RIGHT)
 	{
 		if ((!selectedA) && (!selectedB) && (game.stateMachine==stateGame))
 		{
-			game.event=eventWeaponNext;    		
+			game.event=eventWeaponNext;
+			game.eventPlayer=index;  // Track which player triggered this event
 
 
 			// Click sound (with null safety)
 			if (sound != NULL) sound->effect(SOUND_CLICK);
-		}	
+		}
 	}
 		
 	if (wpaddown & BUTTON_1 ) 
@@ -1043,14 +1055,15 @@ void Pointer::action(void)
 	}
 	
 	// Sell selected weapon
-	if (wpaddown& BUTTON_MINUS) 
-	{	
-		if (	(!selectedA) && 
-				(!selectedB) && 
-				(game.stateMachine==stateGame) &&  
+	if (wpaddown& BUTTON_MINUS)
+	{
+		if (	(!selectedA) &&
+				(!selectedB) &&
+				(game.stateMachine==stateGame) &&
 			   (game.selectedWeapon!=-1) )
 		{
 				game.event=eventWeaponSell;
+				game.eventPlayer=index;  // Track which player triggered this event
 		}
 	}
 

@@ -297,7 +297,7 @@ GRRLIB_texImg * WeaponSpecs::getImage(int type)
 				 return weapon5;
 				 break;
 				
-		default: // Nuke
+		default: // Pippin
 				 return weapon6;
 				 break;
 	}
@@ -330,7 +330,7 @@ GRRLIB_texImg * WeaponSpecs::getImageSpecial(int type)
 				 return weapon5a;
 				 break;
 				
-		default: // Nuke
+		default: // Pippin
 				 return weapon6a;
 				 break;
 	}
@@ -367,8 +367,8 @@ const char *WeaponSpecs::getName(int type)
 				 return "Laser";
 				 break;
 				
-		default: // Nuke
-				 return "Nuke";
+		default: // Pippin
+				 return "Pippin";
 				 break;
 	}
 }
@@ -404,7 +404,7 @@ int WeaponSpecs::getPrice(int type)
 				 return LASER_PRICE;
 				 break;
 				
-		default: // Nuke
+		default: // Pippin
 				 return NUKE_PRICE;
 				 break;
 	}
@@ -441,7 +441,7 @@ int WeaponSpecs::getUpgradePrice(int type)
 				 return LASER_UPGRADE_PRICE;
 				 break;
 				
-		default: // Nuke
+		default: // Pippin
 				 return NUKE_UPGRADE_PRICE;
 				 break;
 	}
@@ -478,7 +478,7 @@ int WeaponSpecs::getMinPower(int type)
 				 return LASER_MIN_POWER;
 				 break;
 				
-		default: // Nuke
+		default: // Pippin
 				 return NUKE_MIN_POWER;
 				 break;
 	}
@@ -515,7 +515,7 @@ int WeaponSpecs::getMinRange(int type)
 				 return LASER_MIN_RANGE;
 				 break;
 				
-		default: // Nuke
+		default: // Pippin
 				 return NUKE_MIN_RANGE;
 				 break;
 	}
@@ -552,7 +552,7 @@ int WeaponSpecs::getMinRate(int type)
 				 return LASER_MIN_RATE;
 				 break;
 				
-		default: // Nuke
+		default: // Pippin
 				 return NUKE_MIN_RATE;
 				 break;
 	}
@@ -589,7 +589,7 @@ int WeaponSpecs::getMaxPower(int type)
 				 return LASER_MIN_POWER+(LASER_STEP_POWER*UPGRADE_STEPS);
 				 break;
 				
-		default: // Nuke
+		default: // Pippin
 				 return NUKE_MIN_POWER+(NUKE_STEP_POWER*UPGRADE_STEPS);
 				 break;
 	}
@@ -627,7 +627,7 @@ int WeaponSpecs::getMaxRange(int type)
 				 return LASER_MIN_RANGE+(LASER_STEP_RANGE*UPGRADE_STEPS);
 				 break;
 				
-		default: // Nuke
+		default: // Pippin
 				 return NUKE_MIN_RANGE+(NUKE_STEP_RANGE*UPGRADE_STEPS);
 				 break;
 	}
@@ -664,7 +664,7 @@ int WeaponSpecs::getMaxRate(int type)
 				 return LASER_MIN_RATE-(GUN_STEP_RATE*UPGRADE_STEPS);
 				 break;
 				
-		default: // Nuke
+		default: // Pippin
 				 return NUKE_MIN_RATE-(GUN_STEP_RATE*UPGRADE_STEPS);
 				 break;
 	}
@@ -738,7 +738,7 @@ int WeaponSpecs::getStepRange(int type)
 				 return LASER_STEP_RANGE;
 				 break;
 				
-		default: // Nuke
+		default: // Pippin
 				 return NUKE_STEP_RANGE;
 				 break;
 	}
@@ -775,7 +775,7 @@ int WeaponSpecs::getStepRate(int type)
 				 return LASER_STEP_RATE;
 				 break;
 				
-		default: // Nuke
+		default: // Pippin
 				 return NUKE_STEP_RATE;
 				 break;
 	}
@@ -812,7 +812,7 @@ int WeaponSpecs::getCounter(int type)
 				 return ++laserCounter;
 				 break;
 				
-		default: // Nuke
+		default: // Pippin
 				 return ++nukeCounter;
 				 break;
 	}
@@ -850,7 +850,7 @@ int WeaponSpecs::getFireMode(int type)
 				 return LASER_FIRE_MODE;
 				 break;
 				
-		default: // Nuke
+		default: // Pippin
 				 return NUKE_FIRE_MODE;
 				 break;
 	}
@@ -888,7 +888,7 @@ const char *WeaponSpecs::getFireModeName(int type)
 				 return LASER_FIRE_MODE_NAME;
 				 break;
 				
-		default: // Nuke
+		default: // Pippin
 				 return NUKE_FIRE_MODE_NAME;
 				 break;
 	}

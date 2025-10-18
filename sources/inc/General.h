@@ -263,6 +263,7 @@ typedef struct
 	// bool selectedNewWeapon;	/**< MOVED TO POINTER CLASS - per-pointer weapon dragging state */
 	int level; 					/**< Game level mode (easy, medium, hard) */
 	int activePlayer;			/**< Index (0-3) of the player who last performed an action */
+	int eventPlayer;			/**< Index (0-3) of the player who triggered the current event */
 
 	int panelXOffset;			/**< game panel X offset */
 	int panelYOffset;			/**< game panel Y offset */
@@ -363,7 +364,7 @@ Game;
  *  - Lots of other small GUI changes. 
  * - Core:
  *  - Mixed the weapon fire mode a little bit more!
- *  - Nuke is 500 dollar cheaper!
+ *  - Pippin is 500 dollar cheaper!
  *  - Increase http buffer size to 10Kb.
  *  - Use GrrLib 4.2.1 BETA library (Now native FreeType support available).
  * - General:
@@ -381,7 +382,7 @@ Game;
  *  - Introduce different weapon fire modes.
  *  - Fire at enemy in range nearest to base (Gun + Rifle)
  *  - Fire at enemy in range with highest energy level (Cannon + Missile).
- *  - Fire at fastest enemy in range (Laser + Nuke).
+ *  - Fire at fastest enemy in range (Laser + Pippin).
  *  - Rebalance weapon specifications. Mix features more!
  * - General:
  *  - Build game with devkitPPC r19 compiler.

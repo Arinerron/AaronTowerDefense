@@ -1818,6 +1818,7 @@ void initGame(int wave)
 	game.cash=matrix->getStartCash();
 	game.selectedWeapon=-1;
 	game.activePlayer=0;	// Default to player 0 (first controller)
+	game.eventPlayer=0;		// Default to player 0 (will be set when events are triggered)
 	// Note: selectedNewWeapon and weaponType are now per-pointer (in Pointer class)
 	
 	game.wave=wave;
@@ -1931,14 +1932,17 @@ void drawGrid(void)
 	}				
 }
 
-/** 
+/**
  * Draw pointers on screen
  */
 void drawPointers(void)
 {
-   for( int i=0; i<MAX_POINTERS; i++ ) 
+   // Scan all WiiMote pads once per frame (not per pointer!)
+   WPAD_ScanPads();
+
+   for( int i=0; i<MAX_POINTERS; i++ )
    {
-	  if (pointers[i]!=NULL) 
+	  if (pointers[i]!=NULL)
 	  {
 			pointers[i]->action();
 			pointers[i]->draw();
@@ -3985,7 +3989,7 @@ void processEvent(void)
 			trace->event(s_fn,0,"event=eventWeaponSelected");
 
 			// Use active player's pointer and weapon type
-			int activePointer = game.activePlayer;
+			int activePointer = game.eventPlayer;  // Use the player who triggered the event
 			if (activePointer >= 0 && activePointer < MAX_POINTERS && pointers[activePointer]!=NULL)
 			{
 				int weaponType = pointers[activePointer]->getSelectedWeaponType();
@@ -4009,13 +4013,13 @@ void processEvent(void)
 		{
 			trace->event(s_fn,0,"event=eventweaponDeployed");
 
-			// Use active player's pointer (default to 0 if not set)
-			int activePointer = game.activePlayer;
+			// Use the player who triggered the event (default to 0 if not set)
+			int activePointer = game.eventPlayer;
 			if (activePointer < 0 || activePointer >= MAX_POINTERS)
 			{
-				trace->event(s_fn,0,"WARNING: Invalid activePointer %d, defaulting to 0", activePointer);
+				trace->event(s_fn,0,"WARNING: Invalid eventPlayer %d, defaulting to 0", activePointer);
 				activePointer = 0;
-				game.activePlayer = 0;
+				game.eventPlayer = 0;
 			}
 
 			if (pointers[activePointer]!=NULL)
@@ -4129,7 +4133,7 @@ void processEvent(void)
 			}
 
 			// Update active player's weapon type
-			int activePointer = game.activePlayer;
+			int activePointer = game.eventPlayer;  // Use the player who triggered the event
 			if (activePointer >= 0 && activePointer < MAX_POINTERS && pointers[activePointer]!=NULL)
 			{
 				int weaponType = pointers[activePointer]->getSelectedWeaponType();
@@ -4139,19 +4143,24 @@ void processEvent(void)
 					pointers[activePointer]->setSelectedWeaponType(weaponType);
 				}
 
-				// Set button
-				if (game.cash>=weaponSpecs->getPrice(weaponType))
+				// Only update button UI if this is the active player
+				// (button should not change when other players change their weapon)
+				if (activePointer == game.activePlayer)
 				{
-					// Weapon normal
-					buttons[6]->setColor(IMAGE_COLOR);
+					// Set button
+					if (game.cash>=weaponSpecs->getPrice(weaponType))
+					{
+						// Weapon normal
+						buttons[6]->setColor(IMAGE_COLOR);
+					}
+					else
+					{
+						// Weapon Transparent (Not for sale)
+						buttons[6]->setColor(IMAGE_COLOR3);
+					}
+					buttons[6]->setImageNormal(weaponSpecs->getImageSpecial(weaponType));
+					buttons[6]->setImageFocus(weaponSpecs->getImageSpecial(weaponType));
 				}
-				else
-				{
-					// Weapon Transparent (Not for sale)
-					buttons[6]->setColor(IMAGE_COLOR3);
-				}
-				buttons[6]->setImageNormal(weaponSpecs->getImageSpecial(weaponType));
-				buttons[6]->setImageFocus(weaponSpecs->getImageSpecial(weaponType));
 			}
 		}
 		break;
@@ -4168,7 +4177,7 @@ void processEvent(void)
 			}
 
 			// Update active player's weapon type
-			int activePointer = game.activePlayer;
+			int activePointer = game.eventPlayer;  // Use the player who triggered the event
 			if (activePointer >= 0 && activePointer < MAX_POINTERS && pointers[activePointer]!=NULL)
 			{
 				int weaponType = pointers[activePointer]->getSelectedWeaponType();
