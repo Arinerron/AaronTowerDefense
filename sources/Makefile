@@ -73,6 +73,7 @@ ifneq ($(BUILD),$(notdir $(CURDIR)))
 #---------------------------------------------------------------------------------
 
 export OUTPUT	:=	$(CURDIR)/$(TARGET)
+export OUTPUT_DOL	:=	$(CURDIR)/../release/AaronTowerDefense/$(TARGET).dol
 
 export VPATH	:=	$(foreach dir,$(IMAGES),$(CURDIR)/$(dir)) \
 					$(foreach dir,$(SOURCES),$(CURDIR)/$(dir)) \
@@ -137,9 +138,10 @@ export LIBPATHS	:=	$(foreach dir,$(LIBDIRS), -L$(dir)/lib) \
 					-L$(ZLIB_LIB) \
 					-L$(XML_LIB) \
 					-L$(FREETYPE_LIB) \
-					-L$(GRRLIB_LIB) 
+					-L$(GRRLIB_LIB)
 
 export OUTPUT	:=	$(CURDIR)/$(TARGET)
+export OUTPUT_DOL	:=	$(CURDIR)/../release/AaronTowerDefense/$(TARGET).dol
 .PHONY: $(BUILD) clean
 
 #---------------------------------------------------------------------------------
@@ -150,7 +152,7 @@ $(BUILD):
 #---------------------------------------------------------------------------------
 clean:
 	@echo clean ...
-	@rm -fr $(BUILD) $(OUTPUT).elf $(OUTPUT).dol
+	@rm -fr $(BUILD) $(OUTPUT).elf $(OUTPUT).dol $(OUTPUT_DOL)
 
 #---------------------------------------------------------------------------------
 run:
@@ -165,6 +167,13 @@ DEPENDS	:=	$(OFILES:.o=.d)
 #---------------------------------------------------------------------------------
 # main targets
 #---------------------------------------------------------------------------------
+all: $(OUTPUT).dol copy_to_release
+
+.PHONY: copy_to_release
+copy_to_release: $(OUTPUT).dol
+	@mkdir -p $(dir $(OUTPUT_DOL))
+	@cp $(OUTPUT).dol $(OUTPUT_DOL)
+
 $(OUTPUT).dol: $(OUTPUT).elf
 $(OUTPUT).elf: $(OFILES)
 

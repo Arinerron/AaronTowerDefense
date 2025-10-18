@@ -1689,7 +1689,7 @@ void initButtons(void)
 			buttons[6]->setY(ypos+game.panelYOffset);
 			// Use active player's weapon type
 			int weaponType = 0;
-			if (pointers[game.activePlayer]!=NULL)
+			if (game.activePlayer >= 0 && game.activePlayer < MAX_POINTERS && pointers[game.activePlayer]!=NULL)
 			{
 				weaponType = pointers[game.activePlayer]->getSelectedWeaponType();
 			}
@@ -1767,18 +1767,19 @@ void initNetwork(void)
    memset(userData1,0x00, MAX_LEN);
    sprintf(userData1,"%s=%s",PROGRAM_NAME,PROGRAM_VERSION);
 		
-   // Get userData2 
+   // Get userData2
    memset(userData2,0x00, MAX_LEN);
    sprintf(userData2,"appl=%s",PROGRAM_NAME);
-	 
-   tcp_init_layer();
-    
-   tcp_start_thread(PROGRAM_NAME, PROGRAM_VERSION, 
-			ID1, URL1, 
-			ID2, URL2, 
-			ID3, URL3, 
-			ID4, URL4, 
-			URL_TOKEN, userData1, userData2);
+
+   // Network disabled - no longer needed for gameplay
+   // tcp_init_layer();
+
+   // tcp_start_thread(PROGRAM_NAME, PROGRAM_VERSION,
+	//		ID1, URL1,
+	//		ID2, URL2,
+	//		ID3, URL3,
+	//		ID4, URL4,
+	//		URL_TOKEN, userData1, userData2);
    
    trace->event(s_fn,0,"leave [void]");
 }
@@ -1863,8 +1864,10 @@ void initApplication(void)
 	
 	// Init Sound (Start play first mod file)
 	sound = new Sound();
-	sound->setMusicVolume(settings->getMusicVolume());
-	sound->setEffectVolume(settings->getEffectVolume());	
+	if (sound != NULL) {
+		sound->setMusicVolume(settings->getMusicVolume());
+		sound->setEffectVolume(settings->getEffectVolume());
+	}	
 	
 	// Init weapons Specifications
 	weaponSpecs = new WeaponSpecs();
@@ -2276,7 +2279,7 @@ void drawPanelText3(void)
 	if (buttons[6]!=NULL)
 	{
 		int weaponType = 0;
-		if (pointers[game.activePlayer]!=NULL)
+		if (game.activePlayer >= 0 && game.activePlayer < MAX_POINTERS && pointers[game.activePlayer]!=NULL)
 		{
 			weaponType = pointers[game.activePlayer]->getSelectedWeaponType();
 		}
@@ -2334,7 +2337,7 @@ void drawPanelText4(void)
 	{
 		// Show active player's weapon type in the UI
 		int weaponType = 0;
-		if (pointers[game.activePlayer]!=NULL)
+		if (game.activePlayer >= 0 && game.activePlayer < MAX_POINTERS && pointers[game.activePlayer]!=NULL)
 		{
 			weaponType = pointers[game.activePlayer]->getSelectedWeaponType();
 		}
@@ -2399,8 +2402,8 @@ void drawScreen(void)
 			ypos+=20;
 			drawText(60, ypos, fontNormal,  "under the terms of the GNU General Public License (GPL) version 2" );
 
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 			
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -2431,8 +2434,8 @@ void drawScreen(void)
 			ypos+=40;
 			drawText(0, ypos, fontParagraph,  "http://www.plaatsoft.nl" );
 
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 			
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -2479,8 +2482,8 @@ void drawScreen(void)
 			if (xpos<xpos2) xpos=xpos2;			
    	   GRRLIB_DrawImg(xpos, ypos, images.logo6, 0, 0.9, 0.9, IMAGE_COLOR );
 				
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 			
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -2503,8 +2506,8 @@ void drawScreen(void)
 			ypos+=35;
 			drawText(190, ypos, fontParagraph,  "and enter the battle zone!" );
 						
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 			
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -2524,22 +2527,23 @@ void drawScreen(void)
 			drawText(20, ypos, fontWelcome, "%s v%s", PROGRAM_NAME, PROGRAM_VERSION );
 			ypos+=40;
 			drawText(20, ypos, fontParagraph, RELEASE_DATE );
-	
-			version=tcp_get_version();
-         if ( (version!=NULL) && (strlen(version)>0) && (strcmp(version,PROGRAM_VERSION)!=0) )
-         {    
-				ypos+=280;
-	         drawText(20, ypos, fontNew, "New version [v%s] is available.",version);
-				 	
-				ypos+=20;	 			 
-	         drawText(20, ypos, fontNew, "Check the release notes.");			 
-         }  
+
+			// Version checking disabled - network not needed
+			// version=tcp_get_version();
+         // if ( (version!=NULL) && (strlen(version)>0) && (strcmp(version,PROGRAM_VERSION)!=0) )
+         // {
+			//	ypos+=280;
+	      //   drawText(20, ypos, fontNew, "New version [v%s] is available.",version);
+			//
+			//	ypos+=20;
+	      //   drawText(20, ypos, fontNew, "Check the release notes.");
+         // }  
 		  	
 			// Draw Button Text labels
 			drawButtonsText(0);
 						
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 			
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -2578,8 +2582,9 @@ void drawScreen(void)
 			GRRLIB_Line(510+32-3, ypos, 510+32-3, ypos+255, GRRLIB_WHITESMOKE);
 			GRRLIB_Line(510+32-5, ypos, 510+32-5, ypos+255, GRRLIB_WHITESMOKE);
 			
-			// Calculate frame of enemy animation
-			if (monsterSpecs->getImage(0)->h==32) 
+			// Calculate frame of enemy animation (with NULL check)
+			GRRLIB_texImg *firstMonsterImage = monsterSpecs->getImage(0);
+			if (firstMonsterImage != NULL && firstMonsterImage->h==32)
 			{
 				// No animation available
 				game.frame=0;
@@ -2588,34 +2593,49 @@ void drawScreen(void)
 			{
 				game.frame=2;
 			}
-			
-			// Draw	some enemies
-			GRRLIB_DrawTile( 110, ypos+10, monsterSpecs->getImage(0), 
-				0, 1, 1, IMAGE_COLOR, game.frame );	
-			GRRLIB_DrawTile( 110, ypos+50, monsterSpecs->getImage(3), 
-				0, 1, 1, IMAGE_COLOR, game.frame );
 
-			GRRLIB_DrawTile( 310, ypos+10, monsterSpecs->getImage(0),
-				0, 1, 1, IMAGE_COLOR, game.frame );
-			GRRLIB_DrawTile( 310, ypos+50, monsterSpecs->getImage(3), 
-				0, 1, 1, IMAGE_COLOR, game.frame );
-			GRRLIB_DrawTile( 310, ypos+90, monsterSpecs->getImage(6), 
-				0, 1, 1, IMAGE_COLOR, game.frame );
-			GRRLIB_DrawTile( 310, ypos+130, monsterSpecs->getImage(9), 
-				0, 1, 1, IMAGE_COLOR, game.frame );
+			// Draw	some enemies (with NULL checks to prevent crashes)
+			GRRLIB_texImg *img0 = monsterSpecs->getImage(0);
+			if (img0 != NULL)
+			{
+				GRRLIB_DrawTile( 110, ypos+10, img0, 0, 1, 1, IMAGE_COLOR, game.frame );
+				GRRLIB_DrawTile( 310, ypos+10, img0, 0, 1, 1, IMAGE_COLOR, game.frame );
+				GRRLIB_DrawTile( 510, ypos+10, img0, 0, 1, 1, IMAGE_COLOR, game.frame );
+			}
 
-			GRRLIB_DrawTile( 510, ypos+10, monsterSpecs->getImage(0), 
-				0, 1, 1, IMAGE_COLOR, game.frame );
-			GRRLIB_DrawTile( 510, ypos+50, monsterSpecs->getImage(3), 
-				0, 1, 1, IMAGE_COLOR, game.frame );
-			GRRLIB_DrawTile( 510, ypos+90, monsterSpecs->getImage(6), 
-				0, 1, 1, IMAGE_COLOR, game.frame );
-			GRRLIB_DrawTile( 510, ypos+130, monsterSpecs->getImage(9), 
-				0, 1, 1, IMAGE_COLOR, game.frame );
-			GRRLIB_DrawTile( 510, ypos+170, monsterSpecs->getImage(12),
-				0, 1, 1, IMAGE_COLOR,game.frame );
-			GRRLIB_DrawTile( 510, ypos+210, monsterSpecs->getImage(15), 
-				0, 1, 1, IMAGE_COLOR,game.frame );
+			GRRLIB_texImg *img3 = monsterSpecs->getImage(3);
+			if (img3 != NULL)
+			{
+				GRRLIB_DrawTile( 110, ypos+50, img3, 0, 1, 1, IMAGE_COLOR, game.frame );
+				GRRLIB_DrawTile( 310, ypos+50, img3, 0, 1, 1, IMAGE_COLOR, game.frame );
+				GRRLIB_DrawTile( 510, ypos+50, img3, 0, 1, 1, IMAGE_COLOR, game.frame );
+			}
+
+			GRRLIB_texImg *img6 = monsterSpecs->getImage(6);
+			if (img6 != NULL)
+			{
+				GRRLIB_DrawTile( 310, ypos+90, img6, 0, 1, 1, IMAGE_COLOR, game.frame );
+				GRRLIB_DrawTile( 510, ypos+90, img6, 0, 1, 1, IMAGE_COLOR, game.frame );
+			}
+
+			GRRLIB_texImg *img9 = monsterSpecs->getImage(9);
+			if (img9 != NULL)
+			{
+				GRRLIB_DrawTile( 310, ypos+130, img9, 0, 1, 1, IMAGE_COLOR, game.frame );
+				GRRLIB_DrawTile( 510, ypos+130, img9, 0, 1, 1, IMAGE_COLOR, game.frame );
+			}
+
+			GRRLIB_texImg *img12 = monsterSpecs->getImage(12);
+			if (img12 != NULL)
+			{
+				GRRLIB_DrawTile( 510, ypos+170, img12, 0, 1, 1, IMAGE_COLOR,game.frame );
+			}
+
+			GRRLIB_texImg *img15 = monsterSpecs->getImage(15);
+			if (img15 != NULL)
+			{
+				GRRLIB_DrawTile( 510, ypos+210, img15, 0, 1, 1, IMAGE_COLOR,game.frame );
+			}
 			
 			// Draw Buttons
 			drawButtons();
@@ -2627,8 +2647,8 @@ void drawScreen(void)
 			// Draw Button Text labels
 			drawButtonsText(0);
 
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 			
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -2674,8 +2694,8 @@ void drawScreen(void)
 			// Draw Button Text labels
 			drawButtonsText(0);
 
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 			
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -2842,8 +2862,8 @@ void drawScreen(void)
 			// Draw Button Text labels
 			drawButtonsText(0); 	   
 
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 			
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -2927,8 +2947,8 @@ void drawScreen(void)
 			// Draw Button Text labels
 			drawButtonsText(0);	   
 
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 			
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -3012,8 +3032,8 @@ void drawScreen(void)
 			// Draw Button Text labels
 			drawButtonsText(0);	   
 
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 			
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -3053,8 +3073,8 @@ void drawScreen(void)
 			// Draw Button Text labels
 			drawButtonsText(0);
 	
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 	
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -3117,8 +3137,8 @@ void drawScreen(void)
 			// Draw Button Text labels
 			drawButtonsText(0);
 
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 			
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -3218,8 +3238,8 @@ void drawScreen(void)
 			// Draw Button Text labels
 			drawButtonsText(0);
 
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 			
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -3301,8 +3321,8 @@ void drawScreen(void)
 			// Draw Button Text labels
 			drawButtonsText(0);
 
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 			
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -3358,8 +3378,8 @@ void drawScreen(void)
 			// Draw Button Text labels
 			drawButtonsText(0);
 
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 			
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -3378,14 +3398,14 @@ void drawScreen(void)
 			int startEntry;
 			int endEntry;
 		  		  
-			// Fetch release notes from network thread
-			buffer=tcp_get_releasenote();
-         if (buffer!=NULL) 
-			{
-				strncpy(text,buffer,MAX_BUFFER_SIZE);
-				len=strlen(text);
-				for (i=0;i<len;i++) if (text[i]=='\n') maxLines++;
-			}
+			// Fetch release notes from network thread - disabled
+			// buffer=tcp_get_releasenote();
+         // if (buffer!=NULL)
+			// {
+			//	strncpy(text,buffer,MAX_BUFFER_SIZE);
+			//	len=strlen(text);
+			//	for (i=0;i<len;i++) if (text[i]=='\n') maxLines++;
+			// }
 		  
 			// Calculate start and end line.
 			if (maxLines<20)
@@ -3451,8 +3471,8 @@ void drawScreen(void)
 			// Draw Button Text labels
 			drawButtonsText(0);
 
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 			
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -3502,8 +3522,8 @@ void drawScreen(void)
 		   // Draw Button Text labels
 		   drawButtonsText(0);
 
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 			
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -3549,8 +3569,8 @@ void drawScreen(void)
 			// Draw Button Text labels
 			drawButtonsText(0);	
 
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 			
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -3588,8 +3608,8 @@ void drawScreen(void)
 			// Draw Button Text labels
 			drawButtonsText(0);	
 
-			// Draw network thread status on screen
-			drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
+			// Draw network thread status on screen - disabled
+			// drawText(20, rmode->xfbHeight-38, fontSmall, "Network: %s",tcp_get_state());
 			
 			// Show FPS information on screen.
 			drawText(20, rmode->xfbHeight-28, fontSmall, "%d fps", calculateFrameRate());
@@ -3930,7 +3950,7 @@ void processEvent(void)
 
 			// Use active player's pointer and weapon type
 			int activePointer = game.activePlayer;
-			if (pointers[activePointer]!=NULL)
+			if (activePointer >= 0 && activePointer < MAX_POINTERS && pointers[activePointer]!=NULL)
 			{
 				int weaponType = pointers[activePointer]->getSelectedWeaponType();
 				if (game.cash>=weaponSpecs->getPrice(weaponType))
@@ -3955,7 +3975,7 @@ void processEvent(void)
 
 			// Use active player's pointer
 			int activePointer = game.activePlayer;
-			if (pointers[activePointer]!=NULL)
+			if (activePointer >= 0 && activePointer < MAX_POINTERS && pointers[activePointer]!=NULL)
 			{
 				int weaponType = pointers[activePointer]->getSelectedWeaponType();
 
@@ -3998,6 +4018,22 @@ void processEvent(void)
 						}
 					}
 
+					// SAFETY: Clean up old weapon if we're reusing a slot (when array is full)
+					if (weapons[id]!=NULL)
+					{
+						// Clear old weapon's grid position
+						if ( (game.selectedMap!=-1) &&
+							  (grids[game.selectedMap]!=NULL))
+						{
+							grids[game.selectedMap]->setUnBuild(
+								weapons[id]->getX(),
+								weapons[id]->getY());
+						}
+						// Delete old weapon to prevent memory leak
+						delete weapons[id];
+						weapons[id]=NULL;
+					}
+
 					if ( (game.selectedMap!=-1) &&
 						  (grids[game.selectedMap]!=NULL))
 					{
@@ -4034,7 +4070,7 @@ void processEvent(void)
 
 			// Update active player's weapon type
 			int activePointer = game.activePlayer;
-			if (pointers[activePointer]!=NULL)
+			if (activePointer >= 0 && activePointer < MAX_POINTERS && pointers[activePointer]!=NULL)
 			{
 				int weaponType = pointers[activePointer]->getSelectedWeaponType();
 				if (weaponType<(MAX_WEAPON_TYPE-1))
@@ -4073,7 +4109,7 @@ void processEvent(void)
 
 			// Update active player's weapon type
 			int activePointer = game.activePlayer;
-			if (pointers[activePointer]!=NULL)
+			if (activePointer >= 0 && activePointer < MAX_POINTERS && pointers[activePointer]!=NULL)
 			{
 				int weaponType = pointers[activePointer]->getSelectedWeaponType();
 				if (weaponType>0)
@@ -4151,7 +4187,7 @@ void processEvent(void)
 				game.alfa=MAX_ALFA;
 
 				// Launch sound effect
-				if (game.stateMachine==stateGame) sound->effect(SOUND_LAUNCH);	
+				if (game.stateMachine==stateGame && sound != NULL) sound->effect(SOUND_LAUNCH);	
 			}
 			else
 			{	
@@ -4183,21 +4219,21 @@ void processEvent(void)
 				settings->getSixthChar());
 			highScore->setScore(name, game.wave, mapId, game.score);
 			highScore->save(HIGHSCORE_FILENAME);
-			
-			// Store highscore on internet if higher then 20.000 points
-			if (game.score>20000)
-			{
-				char tmp2[MAX_LEN];
-				sprintf(tmp2,"appl=%s&version=%s&level=%d&score=%d&name=%s&map=%d&dt=%d",
-					PROGRAM_NAME, 
-					PROGRAM_VERSION,
-					game.wave, 
-					game.score, 
-					name, 
-					mapId,
-					(int)time(NULL));
-				tcp_set_state(TCP_REQUEST3a, tmp2);	
-			}
+
+			// Store highscore on internet if higher then 20.000 points - disabled (network not needed)
+			// if (game.score>20000)
+			// {
+			//	char tmp2[MAX_LEN];
+			//	sprintf(tmp2,"appl=%s&version=%s&level=%d&score=%d&name=%s&map=%d&dt=%d",
+			//		PROGRAM_NAME,
+			//		PROGRAM_VERSION,
+			//		game.wave,
+			//		game.score,
+			//		name,
+			//		mapId,
+			//		(int)time(NULL));
+			//	tcp_set_state(TCP_REQUEST3a, tmp2);
+			// }
 		}
 		break;
 		
@@ -4259,7 +4295,7 @@ void processStateMachine(void)
 			trace->event(s_fn,0,"stateMachine=stateIntro1");
 		
 			// Start background music
-			sound->play();
+			if (sound != NULL) sound->play();
 			
 			game.size=0;
 			game.alfa=0;
@@ -4385,14 +4421,14 @@ void processStateMachine(void)
 		{
 			trace->event(s_fn,0,"stateMachine=stateTodayHighScore");
 			game.scrollIndex=0;
-			
-			// Fetch data for network thread
-			char *buffer=NULL;
-			buffer=tcp_get_today_highscore();
-			loadTodayHighScore(buffer);		     
-				
+
+			// Fetch data for network thread - disabled (network not needed)
+			// char *buffer=NULL;
+			// buffer=tcp_get_today_highscore();
+			// loadTodayHighScore(buffer);
+
 			// Init buttons
-			initButtons();		
+			initButtons();
 		}
 		break;
 	
@@ -4400,12 +4436,12 @@ void processStateMachine(void)
 		{
 			trace->event(s_fn,0,"stateMachine=stateGlobalHighScore");
 			game.scrollIndex=0;
-			
-			// Fetch data for network thread
-			char *buffer=NULL;
-			buffer=tcp_get_global_highscore();
-			loadGlobalHighScore(buffer);
-				
+
+			// Fetch data for network thread - disabled (network not needed)
+			// char *buffer=NULL;
+			// buffer=tcp_get_global_highscore();
+			// loadGlobalHighScore(buffer);
+
 			// Init buttons
 			initButtons();
 		}
@@ -4568,9 +4604,9 @@ int main(void)
 
 	GRRLIB_FreeTTF(myFont);
 	GRRLIB_Exit();
-	
-	// Stop network thread
-	tcp_stop_thread();
+
+	// Stop network thread - disabled
+	// tcp_stop_thread();
 		
 	// Destroy all created objects
 	destroyImages();

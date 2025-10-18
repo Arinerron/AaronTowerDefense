@@ -49,34 +49,34 @@
 #define ID4				    		"UA-6887062-1"
 
 #define URL_TOKEN           	" Version "
-#define HIGHSCORE_FILENAME  	"sd:/apps/TowerDefense/highscore.xml"
-#define SETTING_FILENAME    	"sd:/apps/TowerDefense/settings.xml"
-#define TRACE_FILENAME      	"sd:/apps/TowerDefense/TowerDefense.trc"
-#define GAME_DIRECTORY      	"sd:/apps/TowerDefense/"
+#define HIGHSCORE_FILENAME  	"sd:/apps/AaronTowerDefense/highscore.xml"
+#define SETTING_FILENAME    	"sd:/apps/AaronTowerDefense/settings.xml"
+#define TRACE_FILENAME      	"sd:/apps/AaronTowerDefense/AaronTowerDefense.trc"
+#define GAME_DIRECTORY      	"sd:/apps/AaronTowerDefense/"
 
 // Easy Maps
-#define GRID1_DIRECTORY			"sd:/apps/TowerDefense/map01"
-#define GRID2_DIRECTORY			"sd:/apps/TowerDefense/map02"
-#define GRID3_DIRECTORY   	  	"sd:/apps/TowerDefense/map03"
-#define GRID4_DIRECTORY   	  	"sd:/apps/TowerDefense/map04"
-#define GRID5_DIRECTORY   	  	"sd:/apps/TowerDefense/map05"
-#define GRID6_DIRECTORY   	  	"sd:/apps/TowerDefense/map06"
+#define GRID1_DIRECTORY			"sd:/apps/AaronTowerDefense/map01"
+#define GRID2_DIRECTORY			"sd:/apps/AaronTowerDefense/map02"
+#define GRID3_DIRECTORY   	  	"sd:/apps/AaronTowerDefense/map03"
+#define GRID4_DIRECTORY   	  	"sd:/apps/AaronTowerDefense/map04"
+#define GRID5_DIRECTORY   	  	"sd:/apps/AaronTowerDefense/map05"
+#define GRID6_DIRECTORY   	  	"sd:/apps/AaronTowerDefense/map06"
 
 // Medium Maps
-#define GRID7_DIRECTORY   	  	"sd:/apps/TowerDefense/map07"
-#define GRID8_DIRECTORY   	  	"sd:/apps/TowerDefense/map08"
-#define GRID9_DIRECTORY   	  	"sd:/apps/TowerDefense/map09"
-#define GRID10_DIRECTORY   	"sd:/apps/TowerDefense/map10"
-#define GRID11_DIRECTORY   	"sd:/apps/TowerDefense/map11"
-#define GRID12_DIRECTORY   	"sd:/apps/TowerDefense/map12"
+#define GRID7_DIRECTORY   	  	"sd:/apps/AaronTowerDefense/map07"
+#define GRID8_DIRECTORY   	  	"sd:/apps/AaronTowerDefense/map08"
+#define GRID9_DIRECTORY   	  	"sd:/apps/AaronTowerDefense/map09"
+#define GRID10_DIRECTORY   	"sd:/apps/AaronTowerDefense/map10"
+#define GRID11_DIRECTORY   	"sd:/apps/AaronTowerDefense/map11"
+#define GRID12_DIRECTORY   	"sd:/apps/AaronTowerDefense/map12"
 
 // Hard Maps
-#define GRID13_DIRECTORY		"sd:/apps/TowerDefense/map13"
-#define GRID14_DIRECTORY   	"sd:/apps/TowerDefense/map14"
-#define GRID15_DIRECTORY   	"sd:/apps/TowerDefense/map15"
-#define GRID16_DIRECTORY   	"sd:/apps/TowerDefense/map16"
-#define GRID17_DIRECTORY   	"sd:/apps/TowerDefense/map17"
-#define GRID18_DIRECTORY   	"sd:/apps/TowerDefense/map18"
+#define GRID13_DIRECTORY		"sd:/apps/AaronTowerDefense/map13"
+#define GRID14_DIRECTORY   	"sd:/apps/AaronTowerDefense/map14"
+#define GRID15_DIRECTORY   	"sd:/apps/AaronTowerDefense/map15"
+#define GRID16_DIRECTORY   	"sd:/apps/AaronTowerDefense/map16"
+#define GRID17_DIRECTORY   	"sd:/apps/AaronTowerDefense/map17"
+#define GRID18_DIRECTORY   	"sd:/apps/AaronTowerDefense/map18"
 
 #define WSP_POINTER_X      	200
 #define WSP_POINTER_Y      	250

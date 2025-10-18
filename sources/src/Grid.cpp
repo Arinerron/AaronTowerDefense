@@ -567,7 +567,14 @@ void Grid::setBuild(int x, int y)
 {
 	const char *s_fn="Grid::setBuild";
 	trace->event(s_fn,0,"x=%d,y=%d",x,y);
-	
+
+	// Bounds checking to prevent buffer overflow
+	if (x < 0 || x >= MAX_GRID_X || y < 0 || y >= MAX_GRID_Y)
+	{
+		trace->event(s_fn,0,"WARNING: Out of bounds coordinates x=%d,y=%d (max: %d,%d)", x, y, MAX_GRID_X, MAX_GRID_Y);
+		return;
+	}
+
 	gridBuild[y][x]='F';
 }
 
@@ -581,7 +588,14 @@ void Grid::setUnBuild(int x, int y)
 {
 	const char *s_fn="Grid::setUnBuild";
 	trace->event(s_fn,0,"x=%d,y=%d",x,y);
-	
+
+	// Bounds checking to prevent buffer overflow
+	if (x < 0 || x >= MAX_GRID_X || y < 0 || y >= MAX_GRID_Y)
+	{
+		trace->event(s_fn,0,"WARNING: Out of bounds coordinates x=%d,y=%d (max: %d,%d)", x, y, MAX_GRID_X, MAX_GRID_Y);
+		return;
+	}
+
 	gridBuild[y][x]='0';
 }
 
@@ -641,6 +655,13 @@ int Grid::getMaxLocations(void)
  */
 bool Grid::isBuild(int x, int y)
 {
+	// Bounds checking to prevent buffer overflow
+	if (x < 0 || x >= MAX_GRID_X || y < 0 || y >= MAX_GRID_Y)
+	{
+		// Out of bounds is considered "built" to prevent placing weapons there
+		return true;
+	}
+
 	return (gridBuild[y][x]!='0');
 }
 

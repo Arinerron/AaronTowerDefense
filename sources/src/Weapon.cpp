@@ -253,13 +253,19 @@ int Weapon::findMonster(void)
 }
 
 /**
- * Play fire sound 
+ * Play fire sound
  */
 void Weapon::playFireSound(void)
 {
 	const char *s_fn="Weapon::playFireSound";
 	trace->event(s_fn,0,"enter");
-	
+
+	// Safety check for sound pointer
+	if (sound == NULL) {
+		trace->event(s_fn,0,"Sound is NULL, skipping playback");
+		return;
+	}
+
 	switch(type)
 	{
 		case 0: 	// Gun
@@ -511,7 +517,7 @@ void Weapon::move(void)
 				// Monster is dead
 				trace->event(s_fn,0,"Monster %d is dying!", monsters[id]->getIndex());				
 				monsters[id]->setState(stateEnemyDying);
-				sound->effect(SOUND_DEAD);	
+				if (sound != NULL) sound->effect(SOUND_DEAD);	
 			}
 			else
 			{
@@ -543,7 +549,7 @@ void Weapon::upgradePower(void)
 		game.cash-=powerPrice;
 		totalPrice+=powerPrice;
 		powerPrice=powerPrice*2;					
-		sound->effect(SOUND_UPGRADE);
+		if (sound != NULL) sound->effect(SOUND_UPGRADE);
 	}
 	
 	trace->event(s_fn,0,"leave");
@@ -564,7 +570,7 @@ void Weapon::upgradeRange(void)
 		game.cash-=rangePrice;
 		totalPrice+=rangePrice;
 		rangePrice=rangePrice*2;
-		sound->effect(SOUND_UPGRADE);
+		if (sound != NULL) sound->effect(SOUND_UPGRADE);
 	}
 	
 	trace->event(s_fn,0,"leave");
@@ -592,7 +598,7 @@ void Weapon::upgradeRate(void)
 			delay=rate;
 		}
 		
-		sound->effect(SOUND_UPGRADE);
+		if (sound != NULL) sound->effect(SOUND_UPGRADE);
 	}
 		
 	trace->event(s_fn,0,"leave");
@@ -616,8 +622,8 @@ bool Weapon::onSelect(int x1, int y1)
 	{      	 	
 		trace->event(s_fn,0,"Weapon %d selected", index);
 		
-		// Click
-		sound->effect(SOUND_CLICK);	
+		// Click (with null safety)
+		if (sound != NULL) sound->effect(SOUND_CLICK);	
 		return true;
 	}
 	return false;

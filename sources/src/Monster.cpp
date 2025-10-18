@@ -315,9 +315,9 @@ void Monster::move(void)
 		if (delay==0)
 		{
 			state=stateEnemyMoving;			
-			if (game.stateMachine==stateGame) 
+			if (game.stateMachine==stateGame)
 			{
-				sound->effect(SOUND_START);				
+				if (sound != NULL) sound->effect(SOUND_START);				
 			}
 		}
 		return;
@@ -341,9 +341,9 @@ void Monster::move(void)
 			// Monster has reach the final destination. Destroy it!
 			game.monsterInBase++;
 		
-			if (game.stateMachine==stateGame) 
+			if (game.stateMachine==stateGame)
 			{
-				sound->effect(SOUND_FINISH);	
+				if (sound != NULL) sound->effect(SOUND_FINISH);	
 			}
 		}
 	}

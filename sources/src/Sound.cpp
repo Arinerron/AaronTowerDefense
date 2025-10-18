@@ -61,15 +61,15 @@ Sound::Sound()
 {
    const char *s_fn="Sound::Sound";
    trace->event(s_fn,0,"enter");
-   
+
    musicVolume = 5;
    effectVolume = 9;
    musicTrack = 1;
-	
-   // Init Sound engine	
-   SND_Init(INIT_RATE_48000); 
+
+   // Init Sound engine - safe initialization
+   SND_Init(INIT_RATE_48000);
    SND_Pause(0);
-   
+
    trace->event(s_fn,0,"leave [void]");
 }
 
@@ -105,11 +105,17 @@ void Sound::play(void)
 {
 	const char *s_fn="Sound::play";
 	trace->event(s_fn,0,"enter");
-   
+
+	// Safe music initialization
+	if (musicVolume == 0) {
+		trace->event(s_fn,0,"Music volume is 0, skipping playback");
+		return;
+	}
+
 	MODPlay_Init(&snd1);
 	MODPlay_Stop(&snd1);
 	MODPlay_Pause(&snd1,false);
- 
+
     // Restart music track after finished
     snd1.manual_polling=false;
    
@@ -162,6 +168,11 @@ void Sound::play(void)
  */
 void Sound::effect(int type)
 {
+	// Skip if effect volume is 0
+	if (effectVolume == 0) {
+		return;
+	}
+
 	switch(type)
 	{
 		// Gun

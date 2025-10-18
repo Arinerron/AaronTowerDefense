@@ -938,8 +938,8 @@ void Pointer::action(void)
 				game.event=eventWeaponSelected;
 				selectedNewWeapon=true;
 
-				// Click sound
-			   sound->effect(SOUND_CLICK);
+				// Click sound (with null safety)
+			   if (sound != NULL) sound->effect(SOUND_CLICK);
 			}
 		}
 	}
@@ -965,9 +965,10 @@ void Pointer::action(void)
 		if ((!selectedA) && (!selectedB) && (game.stateMachine==stateGame))
 		{		
 			game.event=eventWeaponPrevious;
-			
-			// Click sound
-			sound->effect(SOUND_CLICK);
+
+
+			// Click sound (with null safety)
+			if (sound != NULL) sound->effect(SOUND_CLICK);
 		}
 	}					
 			
@@ -977,9 +978,10 @@ void Pointer::action(void)
 		if ((!selectedA) && (!selectedB) && (game.stateMachine==stateGame))
 		{
 			game.event=eventWeaponNext;    		
-			
-			// Click sound
-			sound->effect(SOUND_CLICK);
+
+
+			// Click sound (with null safety)
+			if (sound != NULL) sound->effect(SOUND_CLICK);
 		}	
 	}
 		

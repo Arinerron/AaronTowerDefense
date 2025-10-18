@@ -156,9 +156,9 @@ bool Button::onSelect(int x1, int y1, bool clickEffect)
    if ( (x1>=(x-3)) && (x1<=(x+width+3)) && (y1>=(y-3) && (y1<=(y+height+3))) )
    {      
 	  trace->event(s_fn,0,"Selected");
-	  
-	  // Click sound
-	  if (clickEffect) sound->effect(SOUND_CLICK);
+
+	  // Click sound (with null safety)
+	  if (clickEffect && sound != NULL) sound->effect(SOUND_CLICK);
 	  selected=true;
    }
    else
