@@ -84,15 +84,16 @@ Grid::~Grid()
 
    trace->event(s_fn,0,"Grid [%d] destroyed", index);
 
-   GRRLIB_FreeTexture(imageBase);
-   GRRLIB_FreeTexture(imageRoad1);
-   GRRLIB_FreeTexture(imageRoad2);
-   GRRLIB_FreeTexture(imageRoad3);
-   GRRLIB_FreeTexture(imageRoad4);
-   GRRLIB_FreeTexture(imageRoad5);
-	GRRLIB_FreeTexture(imageGeneral1);
-   GRRLIB_FreeTexture(imageGeneral2);
-	
+   // Free textures with null safety
+	if (imageBase!=NULL) GRRLIB_FreeTexture(imageBase);
+   if (imageRoad1!=NULL) GRRLIB_FreeTexture(imageRoad1);
+   if (imageRoad2!=NULL) GRRLIB_FreeTexture(imageRoad2);
+   if (imageRoad3!=NULL) GRRLIB_FreeTexture(imageRoad3);
+   if (imageRoad4!=NULL) GRRLIB_FreeTexture(imageRoad4);
+   if (imageRoad5!=NULL) GRRLIB_FreeTexture(imageRoad5);
+	if (imageGeneral1!=NULL) GRRLIB_FreeTexture(imageGeneral1);
+   if (imageGeneral2!=NULL) GRRLIB_FreeTexture(imageGeneral2);
+
 	trace->event(s_fn,0,"leave [void]");  
 }
 
@@ -201,19 +202,18 @@ GRRLIB_texImg * Grid::loadImage(const char *filename)
    
 	FILE *fp = fopen(filename, "r");
 	if (fp!=NULL)
-	{  
+	{
 	   fread(&data, 1, MAX_BUFFER_SIZE, fp);
 		fclose(fp);
 		trace->event(s_fn,0,"leave [DATA]");
 		return GRRLIB_LoadTexture( data );
-	}  
+	}
 	else
 	{
 		trace->event(s_fn,0,"file %s not found!",filename);
+		trace->event(s_fn,0,"leave [NULL]");
+		return NULL;
 	}
-	fclose(fp);
-	trace->event(s_fn,0,"leave [NULL]");
-	return NULL;
 }
 
 /**
@@ -275,9 +275,15 @@ bool Grid::loadGrid(const char* filename)
  */
 void Grid::draw(int xOffset, int yOffset, float size)
 {
+	// Safety check: Don't draw if critical images failed to load
+	if (imageGeneral1==NULL || imageRoad1==NULL || imageBase==NULL)
+	{
+		return;
+	}
+
    float size1=(32.0/size);
 	float size2=(1.0/size);
-	
+
    // Parse grid show correct images 
    for (int y=0; y<MAX_GRID_Y; y++)
    {	
@@ -464,31 +470,39 @@ void Grid::create(const char* directory)
 		parseGrid();
 	}
 	
-	// Load images
+	// Load images with safety checks
 	sprintf(filename,"%s/general1.png",directory);
    imageGeneral1=loadImage(filename);
+	if (imageGeneral1==NULL) trace->event(s_fn,0,"WARNING: Failed to load general1.png");
 
 	sprintf(filename,"%s/general2.png",directory);
    imageGeneral2=loadImage(filename);
-	 	
+	if (imageGeneral2==NULL) trace->event(s_fn,0,"WARNING: Failed to load general2.png");
+
 	sprintf(filename,"%s/road1.png",directory);
    imageRoad1=loadImage(filename);
+	if (imageRoad1==NULL) trace->event(s_fn,0,"WARNING: Failed to load road1.png");
 
 	sprintf(filename,"%s/road2.png",directory);
    imageRoad2=loadImage(filename);
-	
+	if (imageRoad2==NULL) trace->event(s_fn,0,"WARNING: Failed to load road2.png");
+
 	sprintf(filename,"%s/road3.png",directory);
    imageRoad3=loadImage(filename);
-	
+	if (imageRoad3==NULL) trace->event(s_fn,0,"WARNING: Failed to load road3.png");
+
 	sprintf(filename,"%s/road4.png",directory);
    imageRoad4=loadImage(filename);
+	if (imageRoad4==NULL) trace->event(s_fn,0,"WARNING: Failed to load road4.png");
 
 	sprintf(filename,"%s/road5.png",directory);
    imageRoad5=loadImage(filename);
- 	
+	if (imageRoad5==NULL) trace->event(s_fn,0,"WARNING: Failed to load road5.png");
+
 	sprintf(filename,"%s/base.png",directory);
    imageBase=loadImage(filename);
-	 
+	if (imageBase==NULL) trace->event(s_fn,0,"WARNING: Failed to load base.png");
+
 	trace->event(s_fn,0,"leave [void]");  
 }
 

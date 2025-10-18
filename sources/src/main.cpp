@@ -861,36 +861,59 @@ void initWeapon(int x, int y, int id, int type)
 {
 	const char *s_fn="initWeapon";
 	trace->event(s_fn,0,"enter");
-   
-	weapons[id]= new Weapon();	
+
+	// Safety check for weaponSpecs
+	if (weaponSpecs == NULL)
+	{
+		trace->event(s_fn,0,"ERROR: weaponSpecs is NULL!");
+		return;
+	}
+
+	// Safety check for weapon type bounds
+	if (type < 0 || type >= MAX_WEAPON_TYPE)
+	{
+		trace->event(s_fn,0,"ERROR: Invalid weapon type: %d", type);
+		return;
+	}
+
+	weapons[id]= new Weapon();
+	if (weapons[id] == NULL)
+	{
+		trace->event(s_fn,0,"ERROR: Failed to allocate Weapon!");
+		return;
+	}
+
 	weapons[id]->setX(x);
 	weapons[id]->setY(y);
 	weapons[id]->setSelected(true);
 	weapons[id]->setIndex(id);
-	
+
 	weapons[id]->setType(type);
 	weapons[id]->setFireMode(weaponSpecs->getFireMode(type));
 	weapons[id]->setImage(weaponSpecs->getImage(type));
-	
+
 	weapons[id]->setPower(weaponSpecs->getMinPower(type));
 	weapons[id]->setRange(weaponSpecs->getMinRange(type));
 	weapons[id]->setRate(weaponSpecs->getMinRate(type));
-					
+
 	weapons[id]->setMaxPower(weaponSpecs->getMaxPower(type));
 	weapons[id]->setMaxRange(weaponSpecs->getMaxRange(type));
 	weapons[id]->setMaxRate(weaponSpecs->getMaxRate(type));
-			
+
 	weapons[id]->setPowerPrice(weaponSpecs->getUpgradePrice(type));
 	weapons[id]->setRangePrice(weaponSpecs->getUpgradePrice(type));
-	weapons[id]->setRatePrice(weaponSpecs->getUpgradePrice(type));	
-				
+	weapons[id]->setRatePrice(weaponSpecs->getUpgradePrice(type));
+
 	weapons[id]->setPowerStep(weaponSpecs->getStepPower(type));
    weapons[id]->setRangeStep(weaponSpecs->getStepRange(type));
    weapons[id]->setRateStep(weaponSpecs->getStepRate(type));
-	
-	weapons[id]->setName("%s [%d]", 
-		weaponSpecs->getName(type), weaponSpecs->getCounter(type));
-		
+
+	// Safe getName call - setName now handles NULL internally
+	const char *weaponName = weaponSpecs->getName(type);
+	weapons[id]->setName("%s [%d]",
+		weaponName != NULL ? weaponName : "Unknown",
+		weaponSpecs->getCounter(type));
+
 	trace->event(s_fn,0,"leave");
 }
 
@@ -940,7 +963,7 @@ void initButtons(void)
 			buttons[2]->setY(ypos);
 			buttons[2]->setImageNormal(images.button2);
 			buttons[2]->setImageFocus(images.buttonFocus2);
-			buttons[2]->setLabel("Help");			
+			buttons[2]->setLabel("HI AUDREY");			
 			buttons[2]->setColor(IMAGE_COLOR);
 			buttons[2]->setIndex(1);
 
@@ -962,7 +985,7 @@ void initButtons(void)
 			buttons[5]->setY(ypos);
 			buttons[5]->setImageNormal(images.button2);
 			buttons[5]->setImageFocus(images.buttonFocus2);
-			buttons[5]->setLabel("Release Notes");	
+			buttons[5]->setLabel("PIPPIN");	
 			buttons[5]->setColor(IMAGE_COLOR);
 			buttons[5]->setIndex(4);
 			
@@ -1867,6 +1890,10 @@ void initApplication(void)
 	if (sound != NULL) {
 		sound->setMusicVolume(settings->getMusicVolume());
 		sound->setEffectVolume(settings->getEffectVolume());
+		// Start music immediately if volume is set
+		if (settings->getMusicVolume() > 0) {
+			sound->play();
+		}
 	}	
 	
 	// Init weapons Specifications
@@ -3973,9 +4000,16 @@ void processEvent(void)
 		{
 			trace->event(s_fn,0,"event=eventweaponDeployed");
 
-			// Use active player's pointer
+			// Use active player's pointer (default to 0 if not set)
 			int activePointer = game.activePlayer;
-			if (activePointer >= 0 && activePointer < MAX_POINTERS && pointers[activePointer]!=NULL)
+			if (activePointer < 0 || activePointer >= MAX_POINTERS)
+			{
+				trace->event(s_fn,0,"WARNING: Invalid activePointer %d, defaulting to 0", activePointer);
+				activePointer = 0;
+				game.activePlayer = 0;
+			}
+
+			if (pointers[activePointer]!=NULL)
 			{
 				int weaponType = pointers[activePointer]->getSelectedWeaponType();
 
@@ -4044,19 +4078,36 @@ void processEvent(void)
 					// Create new weapon using the deploying player's weapon type
 					initWeapon(x1,y1,id, weaponType);
 
-					// Selected new weapon
-					game.selectedWeapon=id;
+					// Check if weapon was created successfully
+					if (weapons[id]!=NULL)
+					{
+						// Selected new weapon
+						game.selectedWeapon=id;
 
-					// Pay for the weapon
-					game.cash-=weaponSpecs->getPrice(weaponType);
+						// Pay for the weapon
+						game.cash-=weaponSpecs->getPrice(weaponType);
 
-					// Stored payed money in weapon calls
-					weapons[id]->setTotalPrice(weaponSpecs->getPrice(weaponType));
+						// Stored payed money in weapon calls
+						weapons[id]->setTotalPrice(weaponSpecs->getPrice(weaponType));
+					}
+					else
+					{
+						// Weapon creation failed - undo grid marking
+						if ( (game.selectedMap!=-1) &&
+							  (grids[game.selectedMap]!=NULL))
+						{
+							grids[game.selectedMap]->setUnBuild(x1,y1);
+						}
+					}
 				}
+			}
+			else
+			{
+				trace->event(s_fn,0,"ERROR: pointers[%d] is NULL!", activePointer);
 			}
 		}
 		break;
-		
+
 		case eventWeaponNext:
 		{
 			trace->event(s_fn,0,"event=eventWeaponNext");

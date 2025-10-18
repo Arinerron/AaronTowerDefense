@@ -19,6 +19,7 @@
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
+#include <string.h>
 #include "General.h"
 #include "grrlib.h"
 #include "Settings.h"
@@ -69,6 +70,9 @@ Sound::Sound()
    // Init Sound engine - safe initialization
    SND_Init(INIT_RATE_48000);
    SND_Pause(0);
+
+   // Initialize MODPlay structure to zero
+   memset(&snd1, 0, sizeof(MODPlay));
 
    trace->event(s_fn,0,"leave [void]");
 }

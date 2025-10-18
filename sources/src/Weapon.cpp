@@ -860,12 +860,20 @@ void Weapon::setName(const char *name1, ...)
 {
 	char buf[MAX_LEN];
 	memset(buf,0x00,sizeof(buf));
-	
+
+	// Safety check for NULL format string
+	if (name1 == NULL)
+	{
+		strcpy(name, "Unknown");
+		return;
+	}
+
 	// Expend event string
 	va_list list;
 	va_start(list, name1 );
-	vsprintf(buf, name1, list);
-		
+	vsnprintf(buf, sizeof(buf)-1, name1, list);  // Use vsnprintf to prevent buffer overflow
+	va_end(list);  // Properly close va_list
+
 	strcpy(name,buf);
 }
 

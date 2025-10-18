@@ -245,9 +245,15 @@ void Settings::save( const char *filename)
     FILE *fp;
     fp = fopen(filename, "w");
 
-    mxmlSaveFile(xml, fp, MXML_NO_CALLBACK);
-   
-    fclose(fp);
+    if (fp!=NULL)
+    {
+        mxmlSaveFile(xml, fp, MXML_NO_CALLBACK);
+        fclose(fp);
+    }
+    else
+    {
+        trace->event(s_fn,0,"ERROR: Failed to open %s for writing",filename);
+    }
 	
     mxmlDelete(data);
     mxmlDelete(group);
