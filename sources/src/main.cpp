@@ -2304,7 +2304,53 @@ void drawPanelText3(void)
 	if (buttons[1]!=NULL) buttons[1]->setLabel(power);
 	if (buttons[2]!=NULL) buttons[2]->setLabel(range);
 	if (buttons[3]!=NULL) buttons[3]->setLabel(rate);
-	
+
+	// Set upgrade button colors depending on amount of cash
+	if ((game.selectedWeapon!=-1) && (weapons[game.selectedWeapon]!=NULL))
+	{
+		// Power upgrade button
+		if (buttons[1]!=NULL)
+		{
+			if ((game.cash>=weapons[game.selectedWeapon]->getPowerPrice()) &&
+			    (weapons[game.selectedWeapon]->isPowerUpgradeble()))
+			{
+				buttons[1]->setColor(IMAGE_COLOR);
+			}
+			else
+			{
+				buttons[1]->setColor(GRRLIB_RED);
+			}
+		}
+
+		// Range upgrade button
+		if (buttons[2]!=NULL)
+		{
+			if ((game.cash>=weapons[game.selectedWeapon]->getRangePrice()) &&
+			    (weapons[game.selectedWeapon]->isRangeUpgradeble()))
+			{
+				buttons[2]->setColor(IMAGE_COLOR);
+			}
+			else
+			{
+				buttons[2]->setColor(GRRLIB_RED);
+			}
+		}
+
+		// Rate upgrade button
+		if (buttons[3]!=NULL)
+		{
+			if ((game.cash>=weapons[game.selectedWeapon]->getRatePrice()) &&
+			    (weapons[game.selectedWeapon]->isRateUpgradeble()))
+			{
+				buttons[3]->setColor(IMAGE_COLOR);
+			}
+			else
+			{
+				buttons[3]->setColor(GRRLIB_RED);
+			}
+		}
+	}
+
 	// Set build button color depending on amount of cash
 	if (buttons[6]!=NULL)
 	{

@@ -29,14 +29,16 @@
 #include "Button.h"
 #include "Weapon.h"
 #include "WeaponSpecs.h"
+#include "Monster.h"
 #include "Sound.h"
-  
+
 extern Game 		 game;
 extern Settings	 *settings;
 extern Sound		 *sound;
 extern Trace 		 *trace;
 extern Button 		 *buttons[MAX_BUTTONS];
 extern Weapon    	 *weapons[MAX_WEAPONS];
+extern Monster       *monsters[MAX_MONSTERS];
 extern WeaponSpecs *weaponSpecs;
 
 // ------------------------------
@@ -799,40 +801,62 @@ void Pointer::buttonA(int x, int y)
 					// Deselected all weapons
 					for (int j=0;j<MAX_WEAPONS; j++)
 					{
-						if (weapons[j]!=NULL) 
+						if (weapons[j]!=NULL)
 						{
 							weapons[j]->setSelected(false);
 						}
 					}
-				
+
 					// Selected new weapons
 					game.selectedWeapon=i;
 					weapons[i]->setSelected(true);
 				}
 			}
-				
+
+			// Check if monster is clicked on screen (costs 10 cash, deals 1 damage, no rewards)
+			for (int i=0; i<MAX_MONSTERS; i++)
+			{
+				if ((monsters[i]!=NULL) && (monsters[i]->onSelect(x,y)))
+				{
+					// Monster was clicked and damaged
+					break;  // Only damage one monster per click
+				}
+			}
+
 			// Check if weapon upgrade button is pressed on screen
 			if ((game.selectedWeapon!=-1) && (weapons[game.selectedWeapon]!=NULL))
 			{
 				if ((buttons[1]!=NULL) && (buttons[1]->onSelect(x,y,true)))
 				{
-					// Power button
-					game.event=eventWeaponPowerUpgrade;
-					game.eventPlayer=index;  // Track which player triggered this event
+					// Power button - only trigger if player can afford it
+					if ((game.cash>=weapons[game.selectedWeapon]->getPowerPrice()) &&
+					    (weapons[game.selectedWeapon]->isPowerUpgradeble()))
+					{
+						game.event=eventWeaponPowerUpgrade;
+						game.eventPlayer=index;  // Track which player triggered this event
+					}
 				}
 
 				if ((buttons[2]!=NULL) && (buttons[2]->onSelect(x,y,true)))
 				{
-					// Range button
-					game.event=eventWeaponRangeUpgrade;
-					game.eventPlayer=index;  // Track which player triggered this event
+					// Range button - only trigger if player can afford it
+					if ((game.cash>=weapons[game.selectedWeapon]->getRangePrice()) &&
+					    (weapons[game.selectedWeapon]->isRangeUpgradeble()))
+					{
+						game.event=eventWeaponRangeUpgrade;
+						game.eventPlayer=index;  // Track which player triggered this event
+					}
 				}
 
 				if ((buttons[3]!=NULL) && (buttons[3]->onSelect(x,y,true)))
 				{
-					// Rate button
-					game.event=eventWeaponRateUpgrade;
-					game.eventPlayer=index;  // Track which player triggered this event
+					// Rate button - only trigger if player can afford it
+					if ((game.cash>=weapons[game.selectedWeapon]->getRatePrice()) &&
+					    (weapons[game.selectedWeapon]->isRateUpgradeble()))
+					{
+						game.event=eventWeaponRateUpgrade;
+						game.eventPlayer=index;  // Track which player triggered this event
+					}
 				}
 			}		
 		}

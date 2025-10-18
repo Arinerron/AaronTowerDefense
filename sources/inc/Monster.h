@@ -54,7 +54,8 @@ class Monster
 	int grid;
 	int state;
 	int prevState;
-	
+	bool manuallyDamaged;  // Track if player manually damaged this monster (no rewards)
+
 	// Animation variables
 	int frame;
 	int frameCounter;
@@ -76,6 +77,7 @@ class Monster
 	void draw(int xOffset, int yOffset, float size);
 	void text(void);
 	void move(void);
+	bool onSelect(int x1, int y1);  // Check if pointer clicked on this monster
 	
 	// Setters
 	void setImage(GRRLIB_texImg *image);	
@@ -97,6 +99,7 @@ class Monster
 	int getGrid(void);
 	int getIndex(void);
 	int getState(void);
+	bool getManuallyDamaged(void);
 };
 
 #endif

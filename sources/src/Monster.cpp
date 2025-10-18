@@ -64,7 +64,8 @@ Monster::Monster()
 	frameStep=0;
 	state=stateEnemyWaiting;
 	prevState=stateEnemyWaiting;
-   
+	manuallyDamaged=false;  // Initialize manual damage flag
+
 	moveUp=false;
 	moveDown=false;
 	moveRight=false;
@@ -593,6 +594,70 @@ int Monster::getIndex(void)
 int Monster::getState(void)
 {
 	return state;
+}
+
+/**
+ * Get manually damaged flag
+ *
+ * @return true if monster was manually damaged by player
+ */
+bool Monster::getManuallyDamaged(void)
+{
+	return manuallyDamaged;
+}
+
+/**
+ * Check if pointer clicked on this monster
+ * @param x1 - pointer x position
+ * @param y1 - pointer y position
+ * @return true if clicked, false otherwise
+ */
+bool Monster::onSelect(int x1, int y1)
+{
+	const char *s_fn="Monster::onSelect";
+
+	// Only allow clicking on living monsters
+	if ( (state != stateEnemyMoving) && (state != stateEnemyStopped) )
+	{
+		return false;
+	}
+
+	// Check if pointer is within monster bounds (32x32 pixel collision box)
+	if ( (x1 >= x) &&
+	     (x1 <= (x + 32)) &&
+	     (y1 >= y) &&
+	     (y1 <= (y + 32)) )
+	{
+		trace->event(s_fn, 0, "Monster %d clicked at (%d,%d)", index, x1, y1);
+
+		// Check if player has enough cash (costs 10 per click)
+		if (game.cash >= 10)
+		{
+			game.cash -= 10;  // Deduct cost
+			manuallyDamaged = true;  // Mark as manually damaged (no rewards)
+
+			// Reduce energy by 1
+			if (energy <= 1)
+			{
+				// Monster dies (no rewards given)
+				setState(stateEnemyDying);
+				if (sound != NULL) sound->effect(SOUND_DEAD);
+			}
+			else
+			{
+				// Monster takes 1 damage (no rewards given)
+				energy -= 1;
+			}
+
+			if (sound != NULL) sound->effect(SOUND_CLICK);
+			return true;
+		}
+		else
+		{
+			trace->event(s_fn, 0, "Not enough cash to damage monster");
+		}
+	}
+	return false;
 }
 
 // ------------------------------

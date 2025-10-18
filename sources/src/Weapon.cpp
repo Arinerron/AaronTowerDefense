@@ -508,24 +508,32 @@ void Weapon::move(void)
 			playFireSound();
 								
 			int energy=monsters[id]->getEnergy();
+			bool manuallyDamaged = monsters[id]->getManuallyDamaged();
+
 			if (energy<=power)
 			{
-				// Receive score and cash for shooting the monster
-				game.score+=energy;
-				game.cash+=energy;
-		
+				// Only give rewards if monster was NOT manually damaged
+				if (!manuallyDamaged)
+				{
+					game.score+=energy;
+					game.cash+=energy;
+				}
+
 				// Monster is dead
-				trace->event(s_fn,0,"Monster %d is dying!", monsters[id]->getIndex());				
+				trace->event(s_fn,0,"Monster %d is dying!", monsters[id]->getIndex());
 				monsters[id]->setState(stateEnemyDying);
-				if (sound != NULL) sound->effect(SOUND_DEAD);	
+				if (sound != NULL) sound->effect(SOUND_DEAD);
 			}
 			else
 			{
 				monsters[id]->setEnergy(energy-power);
-			
-				// Receive score and cash for shooting the monster
-				game.score+=power;
-				game.cash+=power;
+
+				// Only give rewards if monster was NOT manually damaged
+				if (!manuallyDamaged)
+				{
+					game.score+=power;
+					game.cash+=power;
+				}
 			}
 					
 			// Reset delay counter;
