@@ -4187,19 +4187,24 @@ void processEvent(void)
 					pointers[activePointer]->setSelectedWeaponType(weaponType);
 				}
 
-				// Set button
-				if (game.cash>=weaponSpecs->getPrice(weaponType))
+				// Only update button UI if this is the active player
+				// (button should not change when other players change their weapon)
+				if (activePointer == game.activePlayer)
 				{
-					// Weapon normal
-					buttons[6]->setColor(IMAGE_COLOR);
+					// Set button
+					if (game.cash>=weaponSpecs->getPrice(weaponType))
+					{
+						// Weapon normal
+						buttons[6]->setColor(IMAGE_COLOR);
+					}
+					else
+					{
+						// Weapon Transparent (Not for sale)
+						buttons[6]->setColor(IMAGE_COLOR3);
+					}
+					buttons[6]->setImageNormal(weaponSpecs->getImageSpecial(weaponType));
+					buttons[6]->setImageFocus(weaponSpecs->getImageSpecial(weaponType));
 				}
-				else
-				{
-					// Weapon Transparent (Not for sale)
-					buttons[6]->setColor(IMAGE_COLOR3);
-				}
-				buttons[6]->setImageNormal(weaponSpecs->getImageSpecial(weaponType));
-				buttons[6]->setImageFocus(weaponSpecs->getImageSpecial(weaponType));
 			}
 		}
 		break;
