@@ -257,19 +257,19 @@ typedef struct
 	int maxTodayHighScore;	/**< maximum Today highscore entries [0..40] */	
 	int maxGlobalHighScore;	/**< maximum Global highscore entries [0..40] */
 	
-	int selectedMap; 			/**< game select Map id */	
+	int selectedMap; 			/**< game select Map id */
 	int monsterInBase;		/**< game monsters in base. */
 	int selectedWeapon;		/**< game selected weapon id */
-	bool selectedNewWeapon;	/**< game selected new weapon (draging mode). */
+	// bool selectedNewWeapon;	/**< MOVED TO POINTER CLASS - per-pointer weapon dragging state */
 	int level; 					/**< Game level mode (easy, medium, hard) */
 	int activePlayer;			/**< Index (0-3) of the player who last performed an action */
-		
+
 	int panelXOffset;			/**< game panel X offset */
 	int panelYOffset;			/**< game panel Y offset */
 	int score;					/**< game score */
 	int cash;					/**< game cash */
 	int wave;					/**< game wave number */
-	int weaponType;			/**< game weapon type */
+	// int weaponType;			/**< MOVED TO POINTER CLASS - per-pointer weapon type selection */
 	int waveCountDown;		/**< game wave count down counter */
 	
 	int alfa;					/**< general graphical image alfa value [0..255] */

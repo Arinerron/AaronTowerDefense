@@ -21,8 +21,8 @@ export ZLIB_LIB	  := ../lib/zlib/lib/wii
 export FREETYPE_INC := ../lib/freetype/include
 export FREETYPE_LIB := ../lib/freetype/lib/wii
 
-export XML_INC	     := ../lib/mxml/include
-export XML_LIB	     := ../lib/mxml/lib/wii
+export XML_INC	     := $(DEVKITPRO)/portlibs/ppc/include
+export XML_LIB	     := $(DEVKITPRO)/portlibs/ppc/lib
 
 .SUFFIXES:
 #---------------------------------------------------------------------------------
@@ -57,7 +57,7 @@ LDFLAGS	=	-g $(MACHDEP) -mrvl -Wl,-Map,$(notdir $@).map
 #---------------------------------------------------------------------------------
 # any extra libraries we wish to link with the project
 #---------------------------------------------------------------------------------
-LIBS	:=  -lgrrlib -lfreetype -lfat -ljpeg -lpngu -lpng -lz -lmodplay -lmxml -lwiiuse -lbte -lasnd -logc -lm
+LIBS	:=  -lgrrlib -lfreetype -lfat -ljpeg -lpngu -lpng -lz -lmodplay -lmxml -lwiiuse -lbte -laesnd -lasnd -logc -lm
 
 #---------------------------------------------------------------------------------
 # list of directories containing libraries, this must be the top level containing

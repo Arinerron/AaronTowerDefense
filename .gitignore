@@ -3,3 +3,4 @@
 
 sources/*.dol
 sources/*.elf
+sources/build

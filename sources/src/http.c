@@ -396,7 +396,7 @@ int tcp_init(void)
     if ( result>= 0) 
     {
         char myIP[16];
-        if (if_config(myIP, NULL, NULL, true) < 0) 
+        if (if_config(myIP, NULL, NULL, true, 20) < 0) 
         {
             //trace->event(s_fn, 1, "Error reading IP address, exiting"); 
 			//trace->event(s_fn, 1,"leave [-1]"); 
@@ -646,7 +646,7 @@ void http_googleAnalysicUrl(char *buffer, char *domain, char *url, char *id)
 	&utmje=1 				//java enabled
 	&utmfl=9.0%20%20r28 	//flash version
 	&utmcr=1 				//carriage return
-	&utmdt=Linklove » The optimum keyword density //document title
+	&utmdt=Linklove ï¿½ The optimum keyword density //document title
 	&utmhn=www.vdgraaf.info //document hostname
 	&utmr=http://www.google.nl/search?q=seo+optimal+keyword+density&sourceid=navclient-ff&ie=UTF-8&rlz=1B3GGGL_nlNL210NL211 //referer URL
 	&utmp=/the-optimum-keyword-density.html //document page URL

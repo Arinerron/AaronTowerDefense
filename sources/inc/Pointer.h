@@ -30,9 +30,9 @@ class Pointer
 {
   private:
 	int  x;
-	int  y;	
+	int  y;
 	int  angle;
-	int  index;	
+	int  index;
 	int  xOffset;
 	int  yOffset;
 	int  rumble;
@@ -41,8 +41,10 @@ class Pointer
 	GRRLIB_texImg *image;
 	bool selected1;
 	bool selected2;
-	bool selectedA;	
-	bool selectedB;	
+	bool selectedA;
+	bool selectedB;
+	bool selectedNewWeapon;	// Per-pointer weapon dragging state
+	int  selectedWeaponType;	// Per-pointer weapon type (0-5)	
   
 	void saveSettingFile(const char* filename);	
 	void buttonScroll(int x,int y );
@@ -71,12 +73,15 @@ class Pointer
 	void setImage(GRRLIB_texImg *image);
 	void setRumble(int rumble);
 	void setColor(int color);
+	void setSelectedWeaponType(int type);
 	
 	// Getters
 	int getX(void);
 	int getY(void);
 	int getXOffset(void);
 	int getYOffset(void);
+	bool isPlacingWeapon(void);
+	int getSelectedWeaponType(void);
 };
 
 #endif

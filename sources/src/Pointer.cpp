@@ -59,11 +59,13 @@ Pointer::Pointer(void)
    angle=0;
    index=0;
    rumble=0;
-   
-   selectedA=false;   
-	selectedB=false; 
+
+   selectedA=false;
+   selectedB=false;
    selected1=false;
    selected2=false;
+   selectedNewWeapon=false;
+   selectedWeaponType=0;
    
    trace->event(s_fn,0,"leave [void]");
 }
@@ -776,11 +778,11 @@ void Pointer::buttonA(int x, int y)
 			
 			// Build new weapon is selected
 			if ((buttons[6]!=NULL) && (buttons[6]->onSelect(x,y,true)))
-			{				
-				if (game.cash>=weaponSpecs->getPrice(game.weaponType)) 
-				{	
-					game.event=eventWeaponSelected;	
-					game.selectedNewWeapon=true;
+			{
+				if (game.cash>=weaponSpecs->getPrice(selectedWeaponType))
+				{
+					game.event=eventWeaponSelected;
+					selectedNewWeapon=true;
 				}
 			}
 			
@@ -910,48 +912,48 @@ void Pointer::action(void)
 		}
 	}
 	
-	if (wpadup & BUTTON_A) 
+	if (wpadup & BUTTON_A)
 	{
-		if (!selectedB) 
+		if (!selectedB)
 		{
 			selectedA=false;
-			if (game.selectedNewWeapon) 
+			if (selectedNewWeapon)
 			{
-				game.selectedNewWeapon=false;
+				selectedNewWeapon=false;
 				game.event=eventweaponDeployed;
 			}
 		}
 	}
 	
-	if (wpaddown & BUTTON_B) 
+	if (wpaddown & BUTTON_B)
 	{
 		if (selectedB) return;
 		selectedB=true;
-	
+
 		// Start fast weapon	select
 		if ((!selectedA) && (game.stateMachine==stateGame))
-		{	
-			if (game.cash>=weaponSpecs->getPrice(game.weaponType)) 
-			{	
-				game.event=eventWeaponSelected;	
-				game.selectedNewWeapon=true;
-				
+		{
+			if (game.cash>=weaponSpecs->getPrice(selectedWeaponType))
+			{
+				game.event=eventWeaponSelected;
+				selectedNewWeapon=true;
+
 				// Click sound
 			   sound->effect(SOUND_CLICK);
 			}
 		}
 	}
 	
-	if (wpadup & BUTTON_B) 
+	if (wpadup & BUTTON_B)
 	{
 		selectedB=false;
-		
+
 		if ((!selectedA) && (game.stateMachine==stateGame))
-		{	
+		{
 			// Deploy fast weapon
-			if (game.selectedNewWeapon) 
+			if (selectedNewWeapon)
 			{
-				game.selectedNewWeapon=false;
+				selectedNewWeapon=false;
 				game.event=eventweaponDeployed;
 			}
 		}
@@ -1073,7 +1075,7 @@ void Pointer::draw(void)
 	float scale = isActivePlayer ? 1.15 : 1.0;
 	u32 drawColor = isActivePlayer ? 0xFFFFFFFF : color;
 
-	if (game.selectedNewWeapon) {
+	if (selectedNewWeapon) {
 
 		int x1=xOffset/32;
 		int y1=yOffset/32;
@@ -1178,8 +1180,17 @@ void Pointer::setRumble(int rumble1)
  * @param color1	The color of the pointer.
  */
 void Pointer::setColor(int color1)
-{   
+{
    color=color1;
+}
+
+/**
+ * Set the weapon type this pointer has selected
+ * @param type	The weapon type (0-5)
+ */
+void Pointer::setSelectedWeaponType(int type)
+{
+   selectedWeaponType=type;
 }
 
 // ------------------------------
@@ -1213,13 +1224,31 @@ int Pointer::getXOffset(void)
 	return xOffset;
 }
 
-/** 
+/**
  * Get pointer yOffset value
  * @return yOffset position
  */
 int Pointer::getYOffset(void)
 {
 	return yOffset;
+}
+
+/**
+ * Check if this pointer is placing a weapon
+ * @return true if placing weapon, false otherwise
+ */
+bool Pointer::isPlacingWeapon(void)
+{
+	return selectedNewWeapon;
+}
+
+/**
+ * Get the weapon type this pointer has selected
+ * @return weapon type (0-5)
+ */
+int Pointer::getSelectedWeaponType(void)
+{
+	return selectedWeaponType;
 }
 
 // ------------------------------

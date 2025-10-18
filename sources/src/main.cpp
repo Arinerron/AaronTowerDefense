@@ -1687,9 +1687,15 @@ void initButtons(void)
 			buttons[6]=new Button();
 			buttons[6]->setX(33+game.panelXOffset);
 			buttons[6]->setY(ypos+game.panelYOffset);
-			buttons[6]->setImageNormal(weaponSpecs->getImageSpecial(game.weaponType));
-			buttons[6]->setImageFocus(weaponSpecs->getImageSpecial(game.weaponType));
-			buttons[6]->setLabel("");			
+			// Use active player's weapon type
+			int weaponType = 0;
+			if (pointers[game.activePlayer]!=NULL)
+			{
+				weaponType = pointers[game.activePlayer]->getSelectedWeaponType();
+			}
+			buttons[6]->setImageNormal(weaponSpecs->getImageSpecial(weaponType));
+			buttons[6]->setImageFocus(weaponSpecs->getImageSpecial(weaponType));
+			buttons[6]->setLabel("");
 			buttons[6]->setColor(IMAGE_COLOR);
 			buttons[6]->setIndex(6);
 		}
@@ -1787,9 +1793,8 @@ void initGame(int wave)
 	game.score=0;
 	game.cash=matrix->getStartCash();
 	game.selectedWeapon=-1;
-	game.selectedNewWeapon=false;
-	game.weaponType=0;
 	game.activePlayer=0;	// Default to player 0 (first controller)
+	// Note: selectedNewWeapon and weaponType are now per-pointer (in Pointer class)
 	
 	game.wave=wave;
 	matrix->setWave(game.wave);
@@ -2269,8 +2274,13 @@ void drawPanelText3(void)
 	
 	// Set build button color depending on amount of cash
 	if (buttons[6]!=NULL)
-	{ 
-		if	(game.cash<weaponSpecs->getPrice(game.weaponType))
+	{
+		int weaponType = 0;
+		if (pointers[game.activePlayer]!=NULL)
+		{
+			weaponType = pointers[game.activePlayer]->getSelectedWeaponType();
+		}
+		if	(game.cash<weaponSpecs->getPrice(weaponType))
 		{
 			// Weapon Transparent (Disable build)
 			buttons[6]->setColor(IMAGE_COLOR3);
@@ -2321,31 +2331,38 @@ void drawPanelText4(void)
 			weapons[game.selectedWeapon]->getMaxRate());
 	}
 	else
-	{	
-		drawText(xpos+8,ypos,fontPanel,"%s $%d", 
-			weaponSpecs->getName(game.weaponType), 
-			weaponSpecs->getPrice(game.weaponType));
-			
+	{
+		// Show active player's weapon type in the UI
+		int weaponType = 0;
+		if (pointers[game.activePlayer]!=NULL)
+		{
+			weaponType = pointers[game.activePlayer]->getSelectedWeaponType();
+		}
+
+		drawText(xpos+8,ypos,fontPanel,"%s $%d",
+			weaponSpecs->getName(weaponType),
+			weaponSpecs->getPrice(weaponType));
+
 		ypos+=15;
 		drawText(xpos+8,ypos,fontPanel, "Power");
-				
+
 		drawText(xpos+52,ypos+3,fontSmall, "%03d-%03d",
-			weaponSpecs->getMinPower(game.weaponType),
-			weaponSpecs->getMaxPower(game.weaponType));
-			
+			weaponSpecs->getMinPower(weaponType),
+			weaponSpecs->getMaxPower(weaponType));
+
 		ypos+=12;
 		drawText(xpos+8,ypos,fontPanel, "Range");
-		
+
 		drawText(xpos+52,ypos+3,fontSmall, "%03d-%03d",
-			weaponSpecs->getMinRange(game.weaponType),
-			weaponSpecs->getMaxRange(game.weaponType));
-			
+			weaponSpecs->getMinRange(weaponType),
+			weaponSpecs->getMaxRange(weaponType));
+
 		ypos+=12;
 		drawText(xpos+8,ypos,fontPanel, "Rate");
-		
+
 		drawText(xpos+52,ypos+3,fontSmall, "%03d-%03d",
-			weaponSpecs->getMinRate(game.weaponType),
-			weaponSpecs->getMaxRate(game.weaponType));
+			weaponSpecs->getMinRate(weaponType),
+			weaponSpecs->getMaxRate(weaponType));
 	}
 }
 
@@ -3758,38 +3775,45 @@ void moveWeapons(void)
 }
 
 /**
- * Check for pointer image change
+ * Check for pointer image change (multi-controller support)
  */
 void checkPointer(void)
 {
-	if (game.selectedNewWeapon)
+	// Check each pointer independently for weapon placement
+	bool anyPointerPlacing = false;
+
+	for (int i=0; i<MAX_POINTERS; i++)
 	{
-	   // Draw pointer image
-		if (pointers[0]!=NULL)
-		{ 
-		   int x1=(float) pointers[0]->getXOffset()/32.0;
-			int y1=(float) pointers[0]->getYOffset()/32.0;
-			
-			if ( (game.selectedMap!=-1) && 
+		if (pointers[i]!=NULL && pointers[i]->isPlacingWeapon())
+		{
+			anyPointerPlacing = true;
+
+			int x1=(float) pointers[i]->getXOffset()/32.0;
+			int y1=(float) pointers[i]->getYOffset()/32.0;
+
+			if ( (game.selectedMap!=-1) &&
 				  (grids[game.selectedMap]!=NULL) &&
-				  (!grids[game.selectedMap]->isBuild(x1,y1)) ) 
+				  (!grids[game.selectedMap]->isBuild(x1,y1)) )
 			{
-				pointers[0]->setColor(IMAGE_COLOR);
+				pointers[i]->setColor(IMAGE_COLOR);
 			}
 			else
 			{
-				pointers[0]->setColor(IMAGE_COLOR3);
+				pointers[i]->setColor(IMAGE_COLOR3);
 			}
 		}
+	}
 
-		// Draw matrix on grid
+	// Draw grid if any pointer is placing a weapon
+	if (anyPointerPlacing)
+	{
 		for (int x=4; x<MAX_GRID_X; x++)
 		{
-			GRRLIB_Line( x*32, 0, x*32, 528, GRRLIB_WHITE_TRANS);								
+			GRRLIB_Line( x*32, 0, x*32, 528, GRRLIB_WHITE_TRANS);
 		}
 		for (int y=0; y<MAX_GRID_Y; y++)
 		{
-			GRRLIB_Line( 128, y*32, 640, y*32, GRRLIB_WHITE_TRANS);								
+			GRRLIB_Line( 128, y*32, 640, y*32, GRRLIB_WHITE_TRANS);
 		}
 	}
 }
@@ -3900,20 +3924,26 @@ void processEvent(void)
 			initGrids(game.level);			
 			break;
 			
-		case eventWeaponSelected:		
+		case eventWeaponSelected:
 		{
 			trace->event(s_fn,0,"event=eventWeaponSelected");
-			
-			if (game.cash>=weaponSpecs->getPrice(game.weaponType))
+
+			// Use active player's pointer and weapon type
+			int activePointer = game.activePlayer;
+			if (pointers[activePointer]!=NULL)
 			{
-				// Change pointer image to weapon image (For location definition)
-				pointers[0]->setImage(weaponSpecs->getImageSpecial(game.weaponType));
-				
-				// Deselected other weapon, if any
-				if ((game.selectedWeapon!=-1) && (weapons[game.selectedWeapon]!=NULL)) 
+				int weaponType = pointers[activePointer]->getSelectedWeaponType();
+				if (game.cash>=weaponSpecs->getPrice(weaponType))
 				{
-					weapons[game.selectedWeapon]->setSelected(false);
-					game.selectedWeapon=-1;
+					// Change pointer image to weapon image (For location definition)
+					pointers[activePointer]->setImage(weaponSpecs->getImageSpecial(weaponType));
+
+					// Deselected other weapon, if any
+					if ((game.selectedWeapon!=-1) && (weapons[game.selectedWeapon]!=NULL))
+					{
+						weapons[game.selectedWeapon]->setSelected(false);
+						game.selectedWeapon=-1;
+					}
 				}
 			}
 		}
@@ -3923,95 +3953,114 @@ void processEvent(void)
 		{
 			trace->event(s_fn,0,"event=eventweaponDeployed");
 
-			// First restore pointer image
-			pointers[0]->setImage(images.pointer1);
-			pointers[0]->setColor(IMAGE_COLOR);
-				
-			int x1=(float) pointers[0]->getXOffset()/32.0;
-			int y1=(float) pointers[0]->getYOffset()/32.0;
-				
-			if ( (game.cash>=weaponSpecs->getPrice(game.weaponType)) &&
-				  (game.selectedMap!=-1) &&
-				  (grids[game.selectedMap]!=NULL) &&
-				  (!grids[game.selectedMap]->isBuild(x1,y1) )
-				)
+			// Use active player's pointer
+			int activePointer = game.activePlayer;
+			if (pointers[activePointer]!=NULL)
 			{
-				// Find first empty place in weapons array.
-				// Nothing free re-used the latest place!
-				int id=0;
-				while (weapons[id]!=NULL) 
-				{
-					if (++id>=(MAX_WEAPONS-1)) 
-					{
-						id=(MAX_WEAPONS-1);
-						break;
-					}
-				}
-					
-				// Deselected all weapons
-				for (int j=0;j<MAX_WEAPONS; j++)
-				{
-					if (weapons[j]!=NULL) 
-					{
-						weapons[j]->setSelected(false);
-					}
-				}
-				
-				if ( (game.selectedMap!=-1) && 
-					  (grids[game.selectedMap]!=NULL))
-				{
-					// Set new location as build full.
-					grids[game.selectedMap]->setBuild(x1,y1);
-				}
-				
-				// Create new weapon
-				initWeapon(x1,y1,id, game.weaponType);
-				
-				// Selected new weapon
-				game.selectedWeapon=id;	
+				int weaponType = pointers[activePointer]->getSelectedWeaponType();
 
-				// Pay for the weapon
-				game.cash-=weaponSpecs->getPrice(game.weaponType);
-				
-				// Stored payed money in weapon calls
-				weapons[id]->setTotalPrice(weaponSpecs->getPrice(game.weaponType));
+				// Restore pointer image based on which pointer it is
+				GRRLIB_texImg *pointerImage = images.pointer1;
+				if (activePointer==1) pointerImage = images.pointer2;
+				else if (activePointer==2) pointerImage = images.pointer3;
+				else if (activePointer==3) pointerImage = images.pointer4;
+
+				pointers[activePointer]->setImage(pointerImage);
+				pointers[activePointer]->setColor(IMAGE_COLOR);
+
+				int x1=(float) pointers[activePointer]->getXOffset()/32.0;
+				int y1=(float) pointers[activePointer]->getYOffset()/32.0;
+
+				if ( (game.cash>=weaponSpecs->getPrice(weaponType)) &&
+					  (game.selectedMap!=-1) &&
+					  (grids[game.selectedMap]!=NULL) &&
+					  (!grids[game.selectedMap]->isBuild(x1,y1) )
+					)
+				{
+					// Find first empty place in weapons array.
+					// Nothing free re-used the latest place!
+					int id=0;
+					while (weapons[id]!=NULL)
+					{
+						if (++id>=(MAX_WEAPONS-1))
+						{
+							id=(MAX_WEAPONS-1);
+							break;
+						}
+					}
+
+					// Deselected all weapons
+					for (int j=0;j<MAX_WEAPONS; j++)
+					{
+						if (weapons[j]!=NULL)
+						{
+							weapons[j]->setSelected(false);
+						}
+					}
+
+					if ( (game.selectedMap!=-1) &&
+						  (grids[game.selectedMap]!=NULL))
+					{
+						// Set new location as build full.
+						grids[game.selectedMap]->setBuild(x1,y1);
+					}
+
+					// Create new weapon using the deploying player's weapon type
+					initWeapon(x1,y1,id, weaponType);
+
+					// Selected new weapon
+					game.selectedWeapon=id;
+
+					// Pay for the weapon
+					game.cash-=weaponSpecs->getPrice(weaponType);
+
+					// Stored payed money in weapon calls
+					weapons[id]->setTotalPrice(weaponSpecs->getPrice(weaponType));
+				}
 			}
 		}
 		break;
 		
-		case eventWeaponNext:		
+		case eventWeaponNext:
 		{
 			trace->event(s_fn,0,"event=eventWeaponNext");
-			
+
 			// Deselected other weapon, if any
 			if ((game.selectedWeapon!=-1) && (weapons[game.selectedWeapon]!=NULL))
 			{
 				weapons[game.selectedWeapon]->setSelected(false);
 				game.selectedWeapon=-1;
 			}
-				
-			if (game.weaponType<(MAX_WEAPON_TYPE-1)) 
+
+			// Update active player's weapon type
+			int activePointer = game.activePlayer;
+			if (pointers[activePointer]!=NULL)
 			{
-				game.weaponType++; 
+				int weaponType = pointers[activePointer]->getSelectedWeaponType();
+				if (weaponType<(MAX_WEAPON_TYPE-1))
+				{
+					weaponType++;
+					pointers[activePointer]->setSelectedWeaponType(weaponType);
+				}
+
+				// Set button
+				if (game.cash>=weaponSpecs->getPrice(weaponType))
+				{
+					// Weapon normal
+					buttons[6]->setColor(IMAGE_COLOR);
+				}
+				else
+				{
+					// Weapon Transparent (Not for sale)
+					buttons[6]->setColor(IMAGE_COLOR3);
+				}
+				buttons[6]->setImageNormal(weaponSpecs->getImageSpecial(weaponType));
+				buttons[6]->setImageFocus(weaponSpecs->getImageSpecial(weaponType));
 			}
-	 
-	 		// Set button 
-			if (game.cash>=weaponSpecs->getPrice(game.weaponType)) 
-			{
-				// Weapon normal
-				buttons[6]->setColor(IMAGE_COLOR);
-			}
-			else
-			{
-				// Weapon Transparent (Not for sale)
-				buttons[6]->setColor(IMAGE_COLOR3);
-			}
-			buttons[6]->setImageNormal(weaponSpecs->getImageSpecial(game.weaponType));
-			buttons[6]->setImageFocus(weaponSpecs->getImageSpecial(game.weaponType));
 		}
 		break;
 
-		case eventWeaponPrevious:		
+		case eventWeaponPrevious:
 		{
 			trace->event(s_fn,0,"event=eventWeaponPrevious");
 
@@ -4021,25 +4070,32 @@ void processEvent(void)
 				weapons[game.selectedWeapon]->setSelected(false);
 				game.selectedWeapon=-1;
 			}
-			
-			if (game.weaponType>0) 
+
+			// Update active player's weapon type
+			int activePointer = game.activePlayer;
+			if (pointers[activePointer]!=NULL)
 			{
-				game.weaponType--; 
+				int weaponType = pointers[activePointer]->getSelectedWeaponType();
+				if (weaponType>0)
+				{
+					weaponType--;
+					pointers[activePointer]->setSelectedWeaponType(weaponType);
+				}
+
+				// Set button
+				if (game.cash>=weaponSpecs->getPrice(weaponType))
+				{
+					// Weapon normal
+					buttons[6]->setColor(IMAGE_COLOR);
+				}
+				else
+				{
+					// Weapon Transparent (Not for sale)
+					buttons[6]->setColor(IMAGE_COLOR3);
+				}
+				buttons[6]->setImageNormal(weaponSpecs->getImageSpecial(weaponType));
+				buttons[6]->setImageFocus(weaponSpecs->getImageSpecial(weaponType));
 			}
-	
-			// Set button 
-			if (game.cash>=weaponSpecs->getPrice(game.weaponType))
-			{
-				// Weapon normal
-				buttons[6]->setColor(IMAGE_COLOR);
-			}
-			else
-			{
-				// Weapon Transparent (Not for sale)
-				buttons[6]->setColor(IMAGE_COLOR3);
-			}
-			buttons[6]->setImageNormal(weaponSpecs->getImageSpecial(game.weaponType));
-			buttons[6]->setImageFocus(weaponSpecs->getImageSpecial(game.weaponType));
 		}
 		break;
 	
