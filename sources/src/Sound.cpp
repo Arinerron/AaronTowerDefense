@@ -110,18 +110,19 @@ void Sound::play(void)
 	const char *s_fn="Sound::play";
 	trace->event(s_fn,0,"enter");
 
-	// Safe music initialization
-	if (musicVolume == 0) {
-		trace->event(s_fn,0,"Music volume is 0, skipping playback");
-		return;
-	}
-
+	// Always initialize MODPlay, even if volume is 0
 	MODPlay_Init(&snd1);
 	MODPlay_Stop(&snd1);
 	MODPlay_Pause(&snd1,false);
 
     // Restart music track after finished
     snd1.manual_polling=false;
+
+	// Skip starting playback if volume is 0
+	if (musicVolume == 0) {
+		trace->event(s_fn,0,"Music volume is 0, skipping playback start");
+		return;
+	}
    
     switch (musicTrack)
     {

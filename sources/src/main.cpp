@@ -1890,10 +1890,9 @@ void initApplication(void)
 	if (sound != NULL) {
 		sound->setMusicVolume(settings->getMusicVolume());
 		sound->setEffectVolume(settings->getEffectVolume());
-		// Start music immediately if volume is set
-		if (settings->getMusicVolume() > 0) {
-			sound->play();
-		}
+		// Always call play() to initialize MODPlay, regardless of volume
+		// (play() will skip playback start if volume is 0)
+		sound->play();
 	}	
 	
 	// Init weapons Specifications
@@ -2610,6 +2609,8 @@ void drawScreen(void)
 			GRRLIB_Line(510+32-5, ypos, 510+32-5, ypos+255, GRRLIB_WHITESMOKE);
 			
 			// Calculate frame of enemy animation (with NULL check)
+			if (monsterSpecs != NULL)
+			{
 			GRRLIB_texImg *firstMonsterImage = monsterSpecs->getImage(0);
 			if (firstMonsterImage != NULL && firstMonsterImage->h==32)
 			{
@@ -2663,7 +2664,8 @@ void drawScreen(void)
 			{
 				GRRLIB_DrawTile( 510, ypos+210, img15, 0, 1, 1, IMAGE_COLOR,game.frame );
 			}
-			
+			}
+
 			// Draw Buttons
 			drawButtons();
 		  		  
@@ -3290,7 +3292,8 @@ void drawScreen(void)
 			for (int i=0; i<25; i++)
 			{
 				// Calculate frame of enemy animation
-				if (monsterSpecs->getImage(0)->h==32) 
+				GRRLIB_texImg *firstMonsterImg = (monsterSpecs != NULL) ? monsterSpecs->getImage(0) : NULL;
+				if (firstMonsterImg != NULL && firstMonsterImg->h==32) 
 				{
 					// No animation available
 					game.frame=0;
@@ -3324,12 +3327,18 @@ void drawScreen(void)
 						game.frameDelay++;
 					}
 				}
-			
-				GRRLIB_DrawTile( xpos, ypos, 
-					monsterSpecs->getImage(i), 0, 1, 1, IMAGE_COLOR, game.frame);
-			
-			   drawText(xpos+42, ypos, fontNormal, "%d", 
-					monsterSpecs->getEnergy(i));
+
+				if (monsterSpecs != NULL)
+				{
+					GRRLIB_texImg *monsterImg = monsterSpecs->getImage(i);
+					if (monsterImg != NULL)
+					{
+						GRRLIB_DrawTile( xpos, ypos, monsterImg, 0, 1, 1, IMAGE_COLOR, game.frame);
+					}
+
+				   drawText(xpos+42, ypos, fontNormal, "%d",
+						monsterSpecs->getEnergy(i));
+				}
 				
 				ypos+=40;
 				

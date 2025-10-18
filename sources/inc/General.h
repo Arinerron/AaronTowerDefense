@@ -28,7 +28,7 @@
 // Defines
 // -----------------------------------------------------------
 
-#define PROGRAM_NAME	   		"Aaron TowerDefense"
+#define PROGRAM_NAME	   		"AaronTowerDefense"
 #define PROGRAM_VERSION     	"0.98"
 #define RELEASE_DATE        	"24-03-2011" 
 
