@@ -1,0 +1,5 @@
+**.o
+**.d
+
+sources/*.dol
+sources/*.elf
